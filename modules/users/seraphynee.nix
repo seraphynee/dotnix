@@ -50,6 +50,7 @@
             "incus-admin"
             "input"
             "uinput"
+            "kvm" # Docker Sandboxes microVMs
           ];
 
           hashedPasswordFile = config.sops.secrets."passwords/${constants.user.seraphynee.username}".path;

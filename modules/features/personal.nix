@@ -24,8 +24,8 @@
       <shell/my-scripts>
       <shell/nano>
       <shell/ocr>
-      <shell/opencommit>
       <shell/pet>
+      <shell/sbx>
       <shell/superfile>
       <shell/television>
       <shell/workmux>

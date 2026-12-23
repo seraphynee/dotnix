@@ -57,8 +57,24 @@
     # No `inputs.nixpkgs.follows`: multiverse declares `inputs = { }`.
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
 
+    # Rust (Cargo.lock, no flake.nix): built in modules/shell/vcs.nix.
+    jj-waltz = {
+      url = "github:EzraCerpac/jj-waltz";
+      flake = false;
+    };
+
     # Dedicated package set unavailable in nixpkgs.
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # Public agent skills, linked into ~/.agents/skills in modules/shell/ai/instructions.nix.
+    caveman = {
+      url = "github:JuliusBrussee/caveman";
+      flake = false;
+    };
+    ponytail = {
+      url = "github:DietrichGebert/ponytail";
+      flake = false;
+    };
 
     # Package unavailable in nixpkgs.
     workmux = {
