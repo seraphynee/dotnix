@@ -13,7 +13,6 @@ to generated files in a user's home directory.
 | Path | Status | Consumer / aspect | Notes |
 | --- | --- | --- | --- |
 | `agents/` | active | [instructions](../modules/shell/ai/instructions.nix), `<shell/ai>` | Shared `.agents` tree, including instructions and skills |
-| `opencommit.tmpl` | active | [VCS](../modules/shell/vcs.nix), `<shell/opencommit>` | Rendered through sops-nix |
 | `config/1Password/` | active | [1Password](../modules/shell/1password.nix), `<shell/_1password>` | SSH agent configuration |
 | `config/aerospace/` | active | [desktop tools](../modules/shell/desktop-tools.nix), `<shell/aerospace>` | Optional aspect; not enabled by every host |
 | `config/atuin/config.toml` | dormant | none | Atuin itself is configured inline by `<shell/utils>` |
@@ -38,6 +37,7 @@ to generated files in a user's home directory.
 | `config/nvim/` | active | [terminal editors](../modules/shell/editors.nix), `<shell/neovim>` | Full Lua config tree; includes supporting docs |
 | `config/opencode-thinking/` | active | [AI agents](../modules/shell/ai/agents.nix), `<shell/llm-agents>` | Skills deployed alongside a SOPS-rendered config |
 | `config/pet/` | active | [file navigation](../modules/shell/file-navigation.nix), `<shell/pet>` | Config and snippet files |
+| `config/rex/` | active | [desktop tools](../modules/shell/desktop-tools.nix), `<shell/rex>` | Rex configuration on mbp |
 | `config/rift/` | active | [desktop tools](../modules/shell/desktop-tools.nix), `<shell/rift>` | Native config |
 | `config/rumdl/` | active | [formatters](../modules/shell/formatters.nix), `<shell/formatters>` | Native formatter config |
 | `config/rustfmt/` | active | [formatters](../modules/shell/formatters.nix), `<shell/formatters>` | Native formatter config |

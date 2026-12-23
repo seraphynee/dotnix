@@ -48,6 +48,26 @@
         assert allWorkstations (config: config.networking.networkmanager.enable);
         assert allWorkstations (config: config.services.kanata.enable);
         assert allWorkstations (
+          config:
+          let
+            files = config.environment.etc;
+          in
+          !(files ? "kanata/parts/zellij.kbd")
+          && !(lib.hasInfix "@conditional_" files."kanata/parts/core.kbd".text)
+        );
+        assert allWorkstations (config: lib.elem "kvm" config.users.users.seraphynee.extraGroups);
+        assert allWorkstationHomes (
+          home:
+          let
+            packages = map lib.getName home.home.packages;
+          in
+          lib.all (name: lib.elem name packages) [
+            "jj-waltz"
+            "sbx"
+            "spotatui"
+          ]
+        );
+        assert allWorkstations (
           config: lib.elem "multi-user.target" (config.systemd.services."kanata-default".wantedBy or [ ])
         );
         assert allWorkstations (config: config.services.openssh.enable);

@@ -26,6 +26,10 @@
       url = "github:Homebrew/brew/5.0.16";
       flake = false;
     };
+    caveman = {
+      url = "github:JuliusBrussee/caveman";
+      flake = false;
+    };
     darwin = {
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -101,6 +105,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     import-tree.url = "github:vic/import-tree";
+    jj-waltz = {
+      url = "github:EzraCerpac/jj-waltz";
+      flake = false;
+    };
     lanzaboote = {
       url = "github:nix-community/lanzaboote";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -141,6 +149,10 @@
     noctalia-greeter = {
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    ponytail = {
+      url = "github:DietrichGebert/ponytail";
+      flake = false;
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";
