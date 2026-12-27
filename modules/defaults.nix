@@ -1,5 +1,6 @@
 {
   __findFile,
+  den,
   inputs,
   lib,
   ...
@@ -131,6 +132,9 @@
         programs.zsh.dotDir = config.home.homeDirectory;
       };
   };
+
+  # Let each host receive system settings from its declared users' aspects.
+  den.schema.host.includes = [ den.batteries.user-aspects ];
 
   den.schema.user.classes = lib.mkDefault [
     "homeManager"

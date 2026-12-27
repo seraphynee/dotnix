@@ -148,9 +148,9 @@ let
 
   herdrWorktreeSetup = pkgs.buildNpmPackage {
     pname = "herdr-worktree-setup";
-    version = "0.2.0";
+    version = "0.3.0";
     src = inputs.herdr-worktree-setup;
-    npmDepsHash = "sha256-RRO1LUWos3mkaFA3Fb4xwomfn8DrD1Gt67VP7V7xi3w=";
+    npmDepsHash = "sha256-Xe1fxM25SGlp3BCx7cwfv6aJyptR+bnLCpfC/fDMW/8=";
     dontNpmBuild = true;
 
     installPhase = ''
@@ -167,9 +167,9 @@ let
 
   herdrFlash = pkgs.rustPlatform.buildRustPackage {
     pname = "herdr-flash";
-    version = "0.3.0";
+    version = "0.4.1";
     src = inputs.herdr-flash;
-    cargoHash = "sha256-w9Wuj3JAxrqTZ9Pje1M7PBE3npDLerbkvD66ffvQE9E=";
+    cargoHash = "sha256-uEBSrX4i09qLjBkC8ELIY3qB4CebU/1LL4RUaT0hwDc=";
     # Several upstream tests require a real terminal and process environment;
     # they are not stable inside Nix's non-interactive build sandbox.
     doCheck = false;
