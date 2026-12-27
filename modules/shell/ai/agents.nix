@@ -126,7 +126,7 @@ in
         {
           environment.systemPackages = [
             llmPackages.codex
-            llmPackages.cursor-agent
+            # Also provides the cursor-agent launcher.
             llmPackages.grok
             (mkOpencode2 pkgs llmPackages)
             llmPackages.opencode2-desktop

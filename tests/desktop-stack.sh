@@ -36,10 +36,10 @@ if grep -R -q 'noctalia-shell' "${mango_config_dir}"; then
   exit 1
 fi
 
-grep -q '^exec-once=systemctl --user start mango-session.target$' "${mango_config_dir}/config.conf"
-grep -q '^exec-once=noctalia$' "${mango_config_dir}/config.conf"
-grep -Fqx 'layerrule=noshadow:1,noblur:1,layer_name:^noctalia-panel$' "${mango_config_dir}/rules.conf"
-grep -Fqx 'layerrule=noanim:1,noshadow:1,noblur:1,layer_name:^noctalia-panel-click-shield$' "${mango_config_dir}/rules.conf"
+grep -q '^exec_once=systemctl --user start mango-session.target$' "${mango_config_dir}/config.conf"
+grep -q '^exec_once=noctalia$' "${mango_config_dir}/config.conf"
+grep -Fqx 'layer_rule=no_shadow:1,no_blur:1,layer_name:^noctalia-panel$' "${mango_config_dir}/rules.conf"
+grep -Fqx 'layer_rule=no_animation:1,no_shadow:1,no_blur:1,layer_name:^noctalia-panel-click-shield$' "${mango_config_dir}/rules.conf"
 
 if [[ "${MANGO_SESSION_ENABLED}" != true ]]; then
   echo 'Mango Home Manager session integration is disabled' >&2
