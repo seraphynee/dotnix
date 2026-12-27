@@ -91,7 +91,6 @@
               # Development Tools
               hyperfine # Command-line benchmarking tool
               just # Command runner (make alternative)
-              devenv # Reproducible development environments
               devbox # Development environment manager
               watchexec # Run commands when files change
               entr # Run commands when files change

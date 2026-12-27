@@ -1,5 +1,8 @@
 {
   flake-file.inputs = {
+    # Keep devenv's Nix fork paired with its own pinned dependencies.
+    devenv.url = "github:cachix/devenv";
+
     # Package unavailable in nixpkgs.
     momoi-say.url = "github:haruki-nikaidou/momoisay-rs";
 
