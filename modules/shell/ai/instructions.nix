@@ -2,11 +2,22 @@
 {
   den.aspects.shell._.ai = {
     homeManager =
-      { config, ... }:
+      { config, lib, ... }:
       let
         agentsMd = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/AGENTS.md";
       in
       {
+        # Home Manager keeps the old directory link because .agents still
+        # exists in the new generation. Recursive linking needs a real directory.
+        home.activation.migrateAgentsDirectory =
+          lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ]
+            ''
+              if [[ -v oldGenPath && -L "$HOME/.agents" && -L "$oldGenPath/home-files/.agents" &&
+                    "$(readlink "$HOME/.agents")" == "$(readlink -e "$oldGenPath/home-files")/.agents" ]]; then
+                run unlink "$HOME/.agents"
+              fi
+            '';
+
         home.file = {
           # Recursive so public skills (and future sops-managed files) can live
           # next to the files from dots/agents.
