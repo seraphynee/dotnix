@@ -1,4 +1,5 @@
-_: {
+{ inputs, ... }:
+{
   den.aspects.shell._.utils.homeManager =
     {
       config,
@@ -85,6 +86,7 @@ _: {
 
         devenv = {
           enable = true;
+          package = inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.default;
           enableFishIntegration = false;
           enableZshIntegration = false;
         };
