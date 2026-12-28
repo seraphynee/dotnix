@@ -1,5 +1,5 @@
 {
   "place": "none",
   "title": "Herdr shortcuts",
-  "overlay": { "kind": "popup", "at": "top", "offset": 48, "width": 560, "height": 364 }
+  "overlay": { "kind": "popup", "at": "top", "offset": 10000, "width": 0.99, "height": 240, "frame": "none" }
 }
