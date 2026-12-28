@@ -69,6 +69,9 @@
     # Dedicated package set unavailable in nixpkgs.
     llm-agents.url = "github:numtide/llm-agents.nix";
 
+    # Linux graphical client for Rex servers.
+    rex-rune.url = "gitlab:frankper/rex-rune";
+
     # Public agent skills, linked into ~/.agents/skills in modules/shell/ai/instructions.nix.
     caveman = {
       url = "github:JuliusBrussee/caveman";
