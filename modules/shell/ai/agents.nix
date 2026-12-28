@@ -71,11 +71,15 @@ in
 
           home.file.".cursor/cli-config.json".text = cursorCliConfig;
 
-          # NixOS installs the CLIs system-wide; on darwin only the desktop app
-          # comes from Nix until the rest of mbp is migrated off Homebrew.
-          home.packages = lib.optionals isDarwin [
-            inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2-desktop
-          ];
+          # On Darwin only the desktop apps come from Nix until mbp migrates off Homebrew.
+          home.packages =
+            let
+              llmPackages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+            in
+            lib.optionals isDarwin [
+              llmPackages.chatgpt
+              llmPackages.opencode2-desktop
+            ];
 
           xdg.configFile."opencode-thinking" = {
             source = paths.dots + "/config/opencode-thinking";
@@ -105,6 +109,10 @@ in
         in
         {
           environment.systemPackages = [
+            # Avoid XWayland upscaling on fractionally scaled displays.
+            (llmPackages.chatgpt.override {
+              commandLineArgs = "--ozone-platform=wayland";
+            })
             llmPackages.codex
             # Also provides the cursor-agent launcher.
             llmPackages.grok
