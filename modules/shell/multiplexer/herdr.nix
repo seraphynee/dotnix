@@ -16,6 +16,23 @@
       }:
       let
         herdr = inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.herdr;
+        gui = paths.dots + "/config/herdr-app";
+        tuiKeys = (builtins.fromTOML (builtins.readFile (paths.dots + "/config/herdr/config.toml"))).keys;
+        leader = builtins.replaceStrings [ "+" ] [ "-" ] tuiKeys.prefix;
+        # Override global number shortcuts only while the prefix popup has focus.
+        guiKeys = lib.recursiveUpdate (builtins.fromJSON (builtins.readFile (gui + "/keys.json"))) {
+          global.${leader} = "mod.open:prefix";
+          terminal.${leader} = "mod.open:prefix";
+          "mod:prefix" = {
+            ${leader} = "prefix.literal";
+          }
+          // lib.mergeAttrsList (
+            map (i: {
+              "ctrl-${toString i}" = "prefix.ctrl-${toString i}";
+              "alt-${toString i}" = "prefix.alt-${toString i}";
+            }) (lib.range 1 9)
+          );
+        };
         herdrPluginLib = import (paths.root + "/lib/shell/herdr-plugins.nix") {
           inherit inputs lib pkgs;
         };
@@ -98,7 +115,19 @@
         '';
 
         xdg.configFile."herdr/config.toml".source = paths.dots + "/config/herdr/config.toml";
-        xdg.configFile."herdr-app/keys.json".source = paths.dots + "/config/herdr-app/keys.json";
+        xdg.configFile."herdr-app/keys.json".text = builtins.toJSON guiKeys;
+        xdg.configFile."herdr-app/mods/prefix" = {
+          recursive = true;
+          # Herdr rejects relative imports through Home Manager's per-file
+          # symlinks because their targets resolve outside the mod directory.
+          source = pkgs.runCommandLocal "herdr-app-prefix" { nativeBuildInputs = [ pkgs.esbuild ]; } ''
+            cp ${gui + "/mods/prefix"}/*.js .
+            printf '%s\n' ${lib.escapeShellArg "export default ${builtins.toJSON tuiKeys};"} > keys.js
+            install -Dm644 ${gui + "/mods/prefix/mod.json"} "$out/mod.json"
+            esbuild main.js --bundle --format=esm --outfile="$out/main.js" \
+              --external:herdr --external:gpui-kit --external:gpui-base
+          '';
+        };
         xdg.configFile."herdr-app/settings.json".source = paths.dots + "/config/herdr-app/settings.json";
         xdg.configFile."herdr/plugins/config" = {
           source = paths.dots + "/config/herdr/plugins/config";
