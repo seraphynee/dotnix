@@ -27,6 +27,7 @@
       <desktop/wm/mango>
       <desktop/qs/noctalia>
 
+      <apps/capacities>
       <apps/chromium>
       <apps/discord>
       <apps/firefox>

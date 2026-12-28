@@ -54,6 +54,9 @@
         assert removedInputsAbsent;
         assert compositionLayoutMatches;
         assert allWorkstations (config: config.programs.mango.enable);
+        assert allWorkstations (
+          config: lib.any (pkg: lib.getName pkg == "capacities") config.environment.systemPackages
+        );
         assert allWorkstationHomes (home: home.programs.noctalia.enable);
         assert allWorkstations (config: config.services.tailscale.enable);
         assert allWorkstations (config: config.networking.networkmanager.enable);
