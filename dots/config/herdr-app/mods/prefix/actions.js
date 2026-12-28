@@ -1,33 +1,30 @@
 import { focused, notify, openOverlay, panes, run, setShared, shared, spaces } from "herdr";
 
-// A popup only sees focus when opened. Remember the last two distinct
-// targets in each workspace/tab and prune closed targets on the next open.
+// Keep only IDs. Opening a prefix must not enumerate all workspaces and panes.
 export function history() {
   const f = focused();
   if (!f) return {};
-  const old = shared("prefix.history") ?? {};
-  const next = {};
-  function previous(scope, current, ids) {
-    const pair = (old[scope] ?? []).filter(id => ids.includes(id));
-    if (current && current !== pair[0]) pair.unshift(current);
-    if (pair.length) next[scope] = pair.slice(0, 2);
-    return pair[1];
+  const recent = shared("prefix.recent") ?? [];
+  const { space, tab, pane } = f;
+  const current = recent[0];
+  if (current?.space !== space || current?.tab !== tab || current?.pane !== pane) {
+    setShared("prefix.recent", [{ space, tab, pane }, ...recent.slice(0, 31)]);
+  }
+  return { recent, space, tab, pane };
+}
+
+// Only query live targets for a history shortcut, so closed panes are skipped.
+function previous(command, { recent = [], space, tab, pane }) {
+  if (command === "lastPane") {
+    const live = new Set(panes().filter(p => p.tab === tab).map(p => p.pane));
+    return recent.find(r => r.tab === tab && r.pane !== pane && live.has(r.pane))?.pane;
   }
   const all = spaces();
-  const last = { lastSpace: previous("spaces", f.space, all.map(s => s.id)) };
-  const targets = panes();
-  for (const space of all) {
-    const active = space.id === f.space;
-    const tab = previous("tabs/" + space.id, active && f.tab, space.tabs.map(t => t.id));
-    if (active) last.lastTab = tab;
-    for (const t of space.tabs) {
-      const ids = targets.filter(p => p.tab === t.id).map(p => p.pane);
-      const pane = previous("panes/" + t.id, t.id === f.tab && f.pane, ids);
-      if (t.id === f.tab) last.lastPane = pane;
-    }
+  if (command === "lastTab") {
+    const live = new Set(all.find(s => s.id === space)?.tabs.map(t => t.id));
+    return recent.find(r => r.space === space && r.tab !== tab && live.has(r.tab))?.tab;
   }
-  if (JSON.stringify(old) !== JSON.stringify(next)) setShared("prefix.history", next);
-  return last;
+  return recent.find(r => r.space !== space && all.some(s => s.id === r.space))?.space;
 }
 
 export function execute({ command, args = {} }, last) {
@@ -46,7 +43,7 @@ export function execute({ command, args = {} }, last) {
     case "lastPane":
     case "lastTab":
     case "lastSpace": {
-      const id = last[command];
+      const id = previous(command, last);
       if (!id) return notify({ title: "No previous target in prefix history" });
       if (command === "lastPane") return run("pane.focus", { pane: id });
       return run(command === "lastTab" ? "tab.select" : "space.select", { id });

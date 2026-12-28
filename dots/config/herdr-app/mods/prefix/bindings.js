@@ -24,6 +24,9 @@ function bind(action, label, command, args, repeat = false) {
   }
 }
 
+for (const direction of ["left", "down", "up", "right"]) {
+  bind("focus_pane_" + direction, "Focus " + direction, "pane.go", { direction });
+}
 bind("new_tab", "New tab", "tab.new");
 bind("next_tab", "Next tab", "tab.next");
 bind("previous_tab", "Previous tab", "tab.prev");
@@ -47,7 +50,6 @@ bind("goto", "Go to", "mod.open", { name: "picker" });
 bind("toggle_sidebar", "Toggle sidebar", "layout.toggle", { id: "sidebar" });
 bind("detach", "Minimize window", "window.minimize");
 for (const direction of ["left", "down", "up", "right"]) {
-  bind("focus_pane_" + direction, "Focus " + direction, "pane.go", { direction }, true);
   bind("swap_pane_" + direction, "Swap " + direction, "pane.swap", { direction }, true);
   bind("resize_pane_" + direction, "Resize " + direction, "pane.resize", { direction }, true);
 }

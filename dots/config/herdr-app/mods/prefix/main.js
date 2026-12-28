@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { checking, closeOverlay, nextCommand, props, run, theme } from "herdr";
+import { checking, closeOverlay, nextCommand, props, run, settings, theme } from "herdr";
 import { bindings, hints, leader } from "./bindings.js";
 import { execute, history } from "./actions.js";
 
@@ -22,7 +22,11 @@ export default class Prefix extends View {
     this.timer = 0;
     this.all = false;
     if (checking()) return;
-    this.last = history();
+    // Accept keystrokes immediately. Only draw the guide if the user pauses.
+    cx.timer.after(120, cx => {
+      this.visible = true;
+      cx.notify();
+    });
     // Herdr resolves mod-specific bindings before delivering raw events.
     cx.spawn(async cx => {
       while (true) {
@@ -58,6 +62,7 @@ export default class Prefix extends View {
     if (key === "?") {
       this.timer++;
       this.mode = "prefix";
+      this.visible = true;
       this.all = !this.all;
       return cx.notify();
     }
@@ -70,12 +75,14 @@ export default class Prefix extends View {
     }
     if (!binding) return this.close();
     if (binding.command === "copy" || binding.command === "resize") {
+      this.visible = true;
       this.mode = binding.command;
       if (this.mode === "copy") run("terminal.select");
       return cx.notify();
     }
+    const last = history();
     if (!binding.repeat) this.close();
-    execute(binding, this.last);
+    execute(binding, last);
     if (binding.repeat) {
       this.mode = "repeat";
       const token = ++this.timer;
@@ -87,29 +94,42 @@ export default class Prefix extends View {
   }
 
   render() {
+    const root = v_flex().id("prefix").track_focus(this.handle)
+      .on_key_down((e, cx) => {
+        cx.stop_propagation();
+        this.press(chord(e), cx, e.keystroke);
+      });
+    if (!this.visible && !checking()) return root.h(1);
+
     const t = theme();
     const modes = {
       resize: [["hjkl / arrows", "Resize pane"], ["Enter", "Finish"]],
       copy: [["hjkl / arrows", "Extend selection"], ["y / Enter", "Copy"]],
     };
-    const rows = modes[this.mode] ?? (this.all ? hints : hints.slice(0, 22));
-    const column = entries => v_flex().flex_1().gap(5).children(entries.map(([key, label]) =>
-      h_flex().h(18).gap(6)
-        .child(div().w(88).text_color(t.accent).child(key))
-        .child(div().child(label))));
-    const middle = Math.ceil(rows.length / 2);
-    return v_flex().id("prefix").track_focus(this.handle)
-      .on_key_down((e, cx) => {
-        cx.stop_propagation();
-        this.press(chord(e), cx, e.keystroke);
-      })
-      .size_full().p(16).gap(12).bg(t.popover).text_size(13).text_color(t.foreground)
+    const width = this.width ?? 960;
+    const columns = Math.max(1, Math.min(8, Math.floor((width - 48) / 215)));
+    const entries = modes[this.mode] ?? (this.all ? hints : hints.slice(0, Math.min(22, columns * 7)));
+    const rows = [];
+    for (let i = 0; i < entries.length; i += columns) {
+      rows.push(h_flex().flex_none().h(23).children(entries.slice(i, i + columns).map(([key, label]) =>
+        h_flex().w((width - 48) / columns).gap(8)
+          .child(div().text_color(t.accent).font_semibold().child(key))
+          .child(div().child(label)))));
+    }
+    // Herdr clamps the oversized top offset in mod.json to the lower window edge.
+    const help = this.all ? "?  Fewer shortcuts" : "?  All shortcuts";
+    return root.w_full().on_size_change(({ width }, cx) => {
+      const logical = width / settings().zoom;
+      if (this.width !== logical) {
+        this.width = logical;
+        cx.notify();
+      }
+    }).h(Math.min(240, 62 + 23 * rows.length)).p(14).gap(10)
+      .bg(t.popover).text_size(13).text_color(t.foreground)
       .child(h_flex().justify_between()
         .child(div().font_semibold().child(leader + "   /   " + this.mode))
-        .child(div().text_color(t.dim).child("Esc  Cancel")))
-      .child(v_flex().flex_1().min_h(0).overflow_y_scrollbar()
-        .child(h_flex().flex_none().gap(10).child(column(rows.slice(0, middle))).child(column(rows.slice(middle)))))
-      .child(div().text_color(t.dim).child(modes[this.mode] ? "Esc  Exit mode" :
-        (this.all ? "?  Fewer shortcuts" : "?  All shortcuts") + "     " + leader + "  Send literal prefix"));
+        .child(div().text_color(t.dim).child(modes[this.mode] ? "Esc  Exit mode" :
+          help + "     " + leader + "  Send literal prefix     Esc  Cancel")))
+      .child(v_flex().flex_1().min_h(0).overflow_y_scrollbar().children(rows));
   }
 }
