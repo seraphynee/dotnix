@@ -7,7 +7,7 @@
 }:
 {
   # Aerospace
-  den.aspects.shell._.aerospace = {
+  den.aspects.shell.aerospace = {
     homeManager = {
       xdg.configFile."aerospace" = {
         source = paths.dots + "/config/aerospace";
@@ -22,7 +22,7 @@
       };
   };
   # Espanso
-  den.aspects.shell._.espanso = {
+  den.aspects.shell.espanso = {
     nixos =
       { pkgs, ... }:
       {
@@ -61,7 +61,7 @@
       };
   };
   # Msnap
-  den.aspects.shell._.msnap = {
+  den.aspects.shell.msnap = {
     nixos =
       { pkgs, ... }:
       {
@@ -70,7 +70,7 @@
       };
   };
   # OCR
-  den.aspects.shell._.ocr = {
+  den.aspects.shell.ocr = {
     nixos =
       { pkgs, lib, ... }:
       {
@@ -97,7 +97,7 @@
       };
   };
   # Rex (config files only; the Rex app itself is installed manually)
-  den.aspects.shell._.rex = {
+  den.aspects.shell.rex = {
     homeManager =
       { pkgs, ... }:
       lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
@@ -108,7 +108,7 @@
       };
   };
   # Rift
-  den.aspects.shell._.rift = {
+  den.aspects.shell.rift = {
     homeManager =
       { pkgs, ... }:
       lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {

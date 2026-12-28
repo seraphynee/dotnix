@@ -1,7 +1,7 @@
 { paths, lib, ... }:
 {
   # Helix
-  den.aspects.shell._.helix = {
+  den.aspects.shell.helix = {
     homeManager = {
       xdg.configFile."helix" = {
         source = paths.dots + "/config/helix";
@@ -21,7 +21,7 @@
       };
   };
   # Nano
-  den.aspects.shell._.nano.homeManager =
+  den.aspects.shell.nano.homeManager =
     { config, pkgs, ... }:
     let
       inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
@@ -35,7 +35,7 @@
       xdg.configFile."nano/nanorc".text = nanorc;
     };
   # Neovim
-  den.aspects.shell._.neovim.homeManager =
+  den.aspects.shell.neovim.homeManager =
     { pkgs, ... }:
     {
       xdg.configFile."nvim" = {

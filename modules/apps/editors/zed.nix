@@ -1,6 +1,6 @@
 { paths, ... }:
 {
-  den.aspects.apps._.zed = {
+  den.aspects.apps.zed = {
     homeManager =
       { config, pkgs, ... }:
       let

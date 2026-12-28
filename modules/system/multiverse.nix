@@ -26,7 +26,7 @@
   # - `minimize` (default true) groups pins onto the fewest revisions. A pin
   #   can land on an older build inside its own version run; inspect via
   #   `config.multiverse.plan.groups`.
-  den.aspects.system._.multiverse-pins = {
+  den.aspects.system.multiverse-pins = {
     nixos = {
       imports = [ inputs.multiverse.nixosModules.default ];
 

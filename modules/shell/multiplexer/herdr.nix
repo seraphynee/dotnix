@@ -6,7 +6,7 @@
   ...
 }:
 {
-  den.aspects.shell._.herdr = {
+  den.aspects.shell.herdr = {
     homeManager =
       {
         config,

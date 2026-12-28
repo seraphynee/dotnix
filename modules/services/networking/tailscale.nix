@@ -1,5 +1,5 @@
 {
-  den.aspects.services._.tailscale.nixos =
+  den.aspects.services.tailscale.nixos =
     {
       pkgs,
       config,

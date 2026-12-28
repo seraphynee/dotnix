@@ -1,6 +1,6 @@
 { paths, constants, ... }:
 {
-  den.aspects.shell._._1password = {
+  den.aspects.shell._1password = {
     nixos = {
       environment.etc = {
         "1password/custom_allowed_browsers" = {

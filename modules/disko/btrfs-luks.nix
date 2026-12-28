@@ -12,7 +12,7 @@ let
   ];
 in
 {
-  den.aspects.disko._."btrfs-luks".nixos = {
+  den.aspects.disko."btrfs-luks".nixos = {
     services.fstrim.enable = true;
     swapDevices = [
       {

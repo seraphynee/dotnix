@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  den.aspects.shell._.starship.homeManager =
+  den.aspects.shell.starship.homeManager =
     {
       config,
       lib,

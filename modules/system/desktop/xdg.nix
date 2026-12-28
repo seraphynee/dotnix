@@ -1,5 +1,5 @@
 _: {
-  den.aspects.system._.xdg = {
+  den.aspects.system.xdg = {
     nixos =
       { pkgs, config, ... }:
       {

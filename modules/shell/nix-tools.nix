@@ -1,5 +1,5 @@
 {
-  den.aspects.shell._.nix-tools = {
+  den.aspects.shell.nix-tools = {
     homeManager =
       { pkgs, ... }:
       {
@@ -20,7 +20,7 @@
       };
   };
   # Rebuild workflow
-  den.aspects.shell._.nh.homeManager =
+  den.aspects.shell.nh.homeManager =
     {
       config,
       pkgs,

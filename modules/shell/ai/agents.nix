@@ -25,7 +25,7 @@ let
     };
 in
 {
-  den.aspects.shell._."llm-agents" =
+  den.aspects.shell."llm-agents" =
     { user, ... }:
     {
       homeManager =
@@ -37,6 +37,12 @@ in
         }:
         let
           inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+
+          privateTemplate = file: content: {
+            inherit content;
+            path = "${config.home.homeDirectory}/${file}";
+            mode = "0600";
+          };
 
           codexConfig = mkCodexConfig {
             inherit config isDarwin isLinux;
@@ -53,40 +59,14 @@ in
           octZshCommand = "OPENCODE_CONFIG_DIR=$HOME/.config/opencode-thinking opencode";
         in
         {
-          sops.templates."codex-config.toml" = {
-            path = "${config.home.homeDirectory}/.codex/config.toml";
-            mode = "0600";
-            content = codexConfig;
-          };
-
-          sops.templates."grok-config.toml" = {
-            path = "${config.home.homeDirectory}/.grok/config.toml";
-            mode = "0600";
-            content = grokConfig;
-          };
-
-          sops.templates."opencode-config.json" = {
-            path = "${config.home.homeDirectory}/.config/opencode/opencode.json";
-            mode = "0600";
-            content = opencodeConfig;
-          };
-
-          sops.templates."opencode-thinking-config.json" = {
-            path = "${config.home.homeDirectory}/.config/opencode-thinking/opencode.json";
-            mode = "0600";
-            content = opencodeConfig;
-          };
-
-          sops.templates."cursor-mcp.json" = {
-            path = "${config.home.homeDirectory}/.cursor/mcp.json";
-            mode = "0600";
-            content = cursorMcpConfig;
-          };
-
-          sops.templates."pi-mcp.json" = {
-            path = "${config.home.homeDirectory}/.config/pi/mcp.json";
-            mode = "0600";
-            content = piMcpConfig;
+          sops.templates = {
+            "codex-config.toml" = privateTemplate ".codex/config.toml" codexConfig;
+            "grok-config.toml" = privateTemplate ".grok/config.toml" grokConfig;
+            "opencode-config.json" = privateTemplate ".config/opencode/opencode.json" opencodeConfig;
+            "opencode-thinking-config.json" =
+              privateTemplate ".config/opencode-thinking/opencode.json" opencodeConfig;
+            "cursor-mcp.json" = privateTemplate ".cursor/mcp.json" cursorMcpConfig;
+            "pi-mcp.json" = privateTemplate ".config/pi/mcp.json" piMcpConfig;
           };
 
           home.file.".cursor/cli-config.json".text = cursorCliConfig;

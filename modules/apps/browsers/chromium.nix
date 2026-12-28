@@ -1,5 +1,5 @@
 _: {
-  den.aspects.apps._.chromium = {
+  den.aspects.apps.chromium = {
     nixos =
       { pkgs, ... }:
       {

@@ -1,5 +1,5 @@
 _: {
-  den.aspects.shell._.bash = {
+  den.aspects.shell.bash = {
     homeManager = {
       programs.bash = {
         enable = true;

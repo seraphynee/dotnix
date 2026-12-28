@@ -1,6 +1,6 @@
 { paths, ... }:
 {
-  den.aspects.shell._.fastfetch = {
+  den.aspects.shell.fastfetch = {
     homeManager = {
       xdg.configFile."fastfetch/config.jsonc".source = paths.dots + "/config/fastfetch/config.jsonc";
     };

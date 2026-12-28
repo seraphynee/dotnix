@@ -7,15 +7,15 @@
 }:
 {
   # Version control
-  den.aspects.shell._.vcs.homeManager.imports = [
+  den.aspects.shell.vcs.homeManager.imports = [
     ../../lib/shell/vcs/profile.nix
     (import ../../lib/shell/vcs/git.nix { inherit paths; })
     ../../lib/shell/vcs/jujutsu.nix
     ../../lib/shell/vcs/repositories.nix
   ];
-  den.aspects.shell._.vcs.includes = [ <shell/jj-waltz> ];
+  den.aspects.shell.vcs.includes = [ <shell/jj-waltz> ];
   # Hunk
-  den.aspects.shell._.hunk = {
+  den.aspects.shell.hunk = {
     homeManager = {
       imports = [
         inputs.hunk.homeManagerModules.default
@@ -30,7 +30,7 @@
     };
   };
   # Lazygit
-  den.aspects.shell._.lazygit.homeManager = {
+  den.aspects.shell.lazygit.homeManager = {
     programs.fish.interactiveShellInit = lib.mkAfter ''
       abbr --add lzg lazygit
     '';
@@ -50,7 +50,7 @@
     };
   };
   # jj-waltz (`jw`): Jujutsu workspace switcher
-  den.aspects.shell._.jj-waltz.homeManager =
+  den.aspects.shell.jj-waltz.homeManager =
     {
       lib,
       pkgs,
@@ -86,7 +86,7 @@
       '';
     };
   # Worktrunk
-  den.aspects.shell._.worktrunk = {
+  den.aspects.shell.worktrunk = {
     homeManager =
       {
         pkgs,

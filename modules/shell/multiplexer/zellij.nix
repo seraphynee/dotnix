@@ -1,6 +1,6 @@
 { paths, ... }:
 {
-  den.aspects.shell._.zellij = {
+  den.aspects.shell.zellij = {
     homeManager = {
       xdg.configFile."zellij" = {
         source = paths.dots + "/config/zellij";

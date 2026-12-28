@@ -7,7 +7,17 @@
 }:
 {
   den.default = {
-    darwin = {
+    includes = [
+      <den/define-user>
+      <den/hostname>
+    ];
+
+    darwin = { host, ... }: {
+      networking = {
+        localHostName = host.hostName;
+        computerName = host.hostName;
+      };
+
       system.stateVersion = 6;
 
       home-manager.backupFileExtension = "backup";
@@ -133,17 +143,11 @@
       };
   };
 
-  # Let each host receive system settings from its declared users' aspects.
+  # Hosts accept system modules from their users, and users accept
+  # Home Manager modules from their host.
   den.schema.host.includes = [ den.batteries.user-aspects ];
-
-  den.schema.user.classes = lib.mkDefault [
-    "homeManager"
-  ];
-
-  den.default.includes = [
-    <den/define-user>
-
-    # Autoset hostname
-    <lib/define-hostname>
-  ];
+  den.schema.user = {
+    classes = lib.mkDefault [ "homeManager" ];
+    includes = [ den.batteries.host-aspects ];
+  };
 }

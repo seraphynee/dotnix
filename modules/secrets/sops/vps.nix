@@ -13,7 +13,7 @@ let
     ;
 in
 {
-  den.aspects.secrets._.sops.provides = {
+  den.aspects.secrets.sops = {
     vps = {
       includes = [ <secrets/sops> ];
 

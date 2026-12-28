@@ -90,7 +90,7 @@ let
     };
 in
 {
-  den.aspects.services._.kanata = {
+  den.aspects.services.kanata = {
     nixos =
       { pkgs, ... }:
       let

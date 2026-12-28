@@ -1,5 +1,5 @@
 _: {
-  den.aspects.desktop._.wm = {
+  den.aspects.desktop.wm = {
     homeManager =
       { pkgs, lib, ... }:
       {

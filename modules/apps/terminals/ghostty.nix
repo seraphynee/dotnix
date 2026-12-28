@@ -1,6 +1,6 @@
 { lib, paths, ... }:
 {
-  den.aspects.apps._.ghostty.homeManager =
+  den.aspects.apps.ghostty.homeManager =
     { pkgs, ... }:
     {
       xdg.configFile."ghostty" = {

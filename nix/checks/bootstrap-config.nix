@@ -16,9 +16,23 @@
       diskFor = host: self.nixosConfigurations.${host}.config.disko.devices.disk.btrfs.device;
       acerusDisk = diskFor "acerus-installer";
       esquireDisk = diskFor "esquire-installer";
+      validWorkstationPair =
+        name:
+        let
+          daily = self.nixosConfigurations.${name}.config;
+          installer = self.nixosConfigurations."${name}-installer".config;
+        in
+        daily.boot.lanzaboote.enable
+        && !daily.boot.loader.systemd-boot.enable
+        && installer.boot.loader.systemd-boot.enable
+        && !(installer.boot.lanzaboote.enable or false)
+        && diskFor name == diskFor "${name}-installer"
+        && builtins.attrNames daily.home-manager.users == builtins.attrNames installer.home-manager.users;
     in
     {
       checks.bootstrap-disk-config =
+        assert validWorkstationPair "acerus";
+        assert validWorkstationPair "esquire";
         assert acerusDisk == "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b47e55428";
         assert esquireDisk == constants.hosts.esquire.systemDisk;
         assert lib.hasPrefix "/dev/disk/by-id/" acerusDisk;

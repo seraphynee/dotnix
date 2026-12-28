@@ -1,6 +1,6 @@
 { __findFile, ... }:
 {
-  den.aspects.profile._.server = {
+  den.aspects.profile.server = {
     description = "Shared server system capabilities";
 
     includes = [

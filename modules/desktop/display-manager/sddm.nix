@@ -1,5 +1,5 @@
 _: {
-  den.aspects.desktop._.sddm.nixos =
+  den.aspects.desktop.sddm.nixos =
     { pkgs, ... }:
     let
       flavor = "mocha";

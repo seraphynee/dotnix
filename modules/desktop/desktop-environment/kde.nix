@@ -1,6 +1,6 @@
 { __findFile, ... }:
 {
-  den.aspects.desktop._.de._.kde = {
+  den.aspects.desktop.de.kde = {
     includes = [ <desktop/noctalia-greeter> ];
 
     nixos = {

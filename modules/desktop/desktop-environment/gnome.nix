@@ -1,5 +1,5 @@
 _: {
-  den.aspects.desktop._.de._.gnome = {
+  den.aspects.desktop.de.gnome = {
     nixos = {
       services = {
         xserver = {

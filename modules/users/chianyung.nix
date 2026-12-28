@@ -3,10 +3,12 @@
   constants,
   ...
 }:
+let
+  inherit (constants.user.chianyung) username gitUser email;
+in
 {
-  den.aspects.${constants.user.chianyung.username} = {
+  den.aspects.${username} = {
     includes = [
-      <den/host-aspects>
       <den/primary-user>
 
       <shell/formatters>
@@ -16,40 +18,33 @@
 
     homeManager.dotnix.vcs = {
       identity = {
-        name = constants.user.chianyung.gitUser;
-        email = constants.user.chianyung.email;
+        name = gitUser;
+        inherit email;
       };
-      github.username = constants.user.chianyung.gitUser;
+      github.username = gitUser;
       signing.keySecret = "keys/ssh/github/signing/ghcny-pub";
       git.enable = true;
     };
 
-    darwin =
-      { config, ... }:
-      {
-        nix.settings.trusted-users = [
-          "root"
-          "@wheel"
-          constants.user.chianyung.username
-        ];
-      };
+    darwin = {
+      nix.settings.trusted-users = [
+        "root"
+        "@wheel"
+        username
+      ];
+    };
 
     nixos =
+      { config, ... }:
       {
-        pkgs,
-        lib,
-        config,
-        ...
-      }:
-      {
-        users.users.${constants.user.chianyung.username} = {
+        users.users.${username} = {
           extraGroups = [
             "uinput"
           ];
 
-          hashedPasswordFile = config.sops.secrets."passwords/${constants.user.chianyung.username}".path;
+          hashedPasswordFile = config.sops.secrets."passwords/${username}".path;
           openssh.authorizedKeys.keyFiles = [
-            config.sops.secrets."keys/ssh/workstation/users/${constants.user.chianyung.username}".path
+            config.sops.secrets."keys/ssh/workstation/users/${username}".path
           ];
         };
       };

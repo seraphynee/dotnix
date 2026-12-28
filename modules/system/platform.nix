@@ -4,14 +4,14 @@
   ...
 }:
 {
-  den.aspects.system._.locale = {
+  den.aspects.system.locale = {
     nixos = {
       i18n.defaultLocale = "en_US.UTF-8";
       time.timeZone = "Asia/Jakarta";
     };
   };
 
-  den.aspects.system._.settings = {
+  den.aspects.system.settings = {
     nixos = {
       services = {
         power-profiles-daemon.enable = true; # alternatively, use tuned.enable = true
@@ -44,7 +44,7 @@
     };
   };
 
-  den.aspects.system._.wsl =
+  den.aspects.system.wsl =
     { inputs, ... }:
     {
       nixos = {

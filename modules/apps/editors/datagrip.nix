@@ -1,5 +1,5 @@
 _: {
-  den.aspects.apps._.datagrip = {
+  den.aspects.apps.datagrip = {
     nixos =
       { pkgs, ... }:
       {

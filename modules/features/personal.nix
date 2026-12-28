@@ -1,6 +1,6 @@
 { __findFile, ... }:
 {
-  den.aspects.feature._.personal = {
+  den.aspects.feature.personal = {
     description = "Personal applications, services, and interactive workflow";
 
     includes = [

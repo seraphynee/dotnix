@@ -55,6 +55,29 @@ content, or belongs to the Den/flake framework. Recompare package versions when
 updating the lock file; an input should not remain merely because it existed
 before.
 
+## Following a Den configuration
+
+Start in `modules/hosts/` for a machine or `modules/users/` for a person.
+For example, Acerus uses `mkWorkstation` from `modules/lib.nix` to create
+both `acerus` (Lanzaboote) and `acerus-installer` (systemd-boot). They share
+the same disk, user, workstation profile and hardware configuration.
+
+- `modules/profiles/` groups capabilities selected by machines.
+- `modules/features/` groups capabilities selected by people. For example,
+  the development feature includes `<shell/tmux>`.
+- `modules/defaults.nix` sets the shared defaults and both directions of
+  host and user sharing. A user's NixOS or Darwin settings can affect the
+  entire machine. A host's Home Manager settings reach its users.
+- Standalone homes have no machine profile. The standalone `seraphynee`
+  home uses shared SOPS declarations and its own unfree-enabled package set.
+
+Use [direct nesting](https://den.denful.dev/guides/configure-aspects/)
+for selectable aspects. For example, define `den.aspects.shell.tmux` and
+select it with `<shell/tmux>` in an `includes` list. Selecting the parent
+does not automatically enable its children. Reserve `provides` for explicit
+delivery to another entity. Avoid selecting all children of a namespace
+that contains alternatives such as bootloaders.
+
 ## Where New Configuration Belongs
 
 - Add an atomic Den aspect to the matching technical category under `modules/`.
@@ -73,7 +96,9 @@ before.
   explicit module reference. Presence under `dots/` alone does not deploy a
   file. Consult the [native configuration inventory](dots/README.md) for each
   subtree's wiring and dormant exceptions. Preserve explicit file deployment
-  lists instead of automatically deploying entire directories.
+  lists instead of automatically deploying entire directories. Use
+  `xdg.configFile = xdgSources [ "tmux/tmux.conf" ];` when the destination
+  matches the path under `dots/config/`. Bind `xdgSources` in the outer module.
 - Use the `paths` argument declared in `nix/den.nix` for repository assets:
   `paths.dots + "/config/tmux/tmux.conf"`, `paths.scripts`, and `paths.secrets`.
   Capture it in the outer flake module and pass it explicitly to imported

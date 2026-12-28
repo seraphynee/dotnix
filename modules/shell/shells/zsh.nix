@@ -1,11 +1,16 @@
-{ lib, paths, ... }:
+{
+  lib,
+  paths,
+  xdgSources,
+  ...
+}:
 {
   # The user-shell battery enables system-wide programs.zsh on NixOS, whose
   # /etc/zshrc would otherwise run its own compinit before ~/.zshrc. Home
   # Manager (below) owns the single, cached compinit instead.
-  den.aspects.shell._.zsh.nixos.programs.zsh.enableGlobalCompInit = false;
+  den.aspects.shell.zsh.nixos.programs.zsh.enableGlobalCompInit = false;
 
-  den.aspects.shell._.zsh.homeManager =
+  den.aspects.shell.zsh.homeManager =
     { config, pkgs, ... }:
     let
       inherit (pkgs.stdenv.hostPlatform) isDarwin;
@@ -85,19 +90,21 @@
       };
 
       home.packages = [ pkgs.zsh-abbr ];
-      xdg.configFile."zsh/conf.d/002-options.bash".source = zshConfig + "/conf.d/002-options.bash";
-      xdg.configFile."zsh/conf.d/002-options.zsh".source = zshConfig + "/conf.d/002-options.zsh";
-      xdg.configFile."zsh/conf.d/060-common-aliases.sh".source =
-        zshConfig + "/conf.d/060-common-aliases.sh";
-      xdg.configFile."zsh/conf.d/060-common-functions.sh".source =
-        zshConfig + "/conf.d/060-common-functions.sh";
-      # recursive: other modules (e.g. herdr) add files under third-party/, which
-      # a single directory symlink into the read-only store would shadow.
-      xdg.configFile."zsh/conf.d/third-party" = {
-        source = zshConfig + "/conf.d/third-party";
-        recursive = true;
-      };
-      xdg.configFile."zsh-abbr/user-abbreviations".source =
-        paths.dots + "/config/zsh-abbr/user-abbreviations";
+      xdg.configFile =
+        xdgSources [
+          "zsh/conf.d/002-options.bash"
+          "zsh/conf.d/002-options.zsh"
+          "zsh/conf.d/060-common-aliases.sh"
+          "zsh/conf.d/060-common-functions.sh"
+          "zsh-abbr/user-abbreviations"
+        ]
+        // {
+          # recursive: other modules (e.g. herdr) add files under third-party/, which
+          # a single directory symlink into the read-only store would shadow.
+          "zsh/conf.d/third-party" = {
+            source = zshConfig + "/conf.d/third-party";
+            recursive = true;
+          };
+        };
     };
 }

@@ -4,7 +4,7 @@
   ...
 }:
 {
-  den.aspects.desktop._.qs.provides.dms = {
+  den.aspects.desktop.qs.dms = {
     includes = [ <desktop/qs> ];
 
     nixos =

@@ -1,6 +1,6 @@
 { __findFile, ... }:
 {
-  den.aspects.profile._.workstation = {
+  den.aspects.profile.workstation = {
     description = "Shared workstation system, desktop, application, and service capabilities";
 
     includes = [

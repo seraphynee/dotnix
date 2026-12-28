@@ -5,7 +5,7 @@
   ...
 }:
 {
-  den.aspects.desktop._.wm.provides.mango = {
+  den.aspects.desktop.wm.mango = {
     includes = [
       <desktop/wm>
       <desktop/noctalia-greeter>

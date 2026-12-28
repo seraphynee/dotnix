@@ -1,10 +1,17 @@
 {
   __findFile,
   constants,
+  mkWorkstation,
   ...
 }:
-let
-  mkAcerusAspect = bootloader: {
+{
+  den = mkWorkstation {
+    name = "acerus";
+    includes = [
+      <system/bluetooth>
+      <secrets/sops/acerus>
+    ];
+
     nixos =
       { lib, pkgs, ... }:
       {
@@ -60,29 +67,5 @@ let
           };
         };
       };
-
-    includes = [
-      <disko/btrfs-luks>
-      bootloader
-      <system/impermanence>
-
-      <profile/workstation>
-
-      <system/bluetooth>
-
-      <secrets/sops/acerus>
-    ];
   };
-in
-{
-  den.hosts.x86_64-linux.acerus.users = {
-    ${constants.user.seraphynee.username} = { };
-  };
-
-  den.hosts.x86_64-linux."acerus-installer".users = {
-    ${constants.user.seraphynee.username} = { };
-  };
-
-  den.aspects.acerus = mkAcerusAspect <system/bootloader/lanzaboote>;
-  den.aspects."acerus-installer" = mkAcerusAspect <system/bootloader/systemd-boot>;
 }

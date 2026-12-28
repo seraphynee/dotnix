@@ -1,6 +1,6 @@
-{ paths, ... }:
+{ paths, xdgSources, ... }:
 {
-  den.aspects.shell._.tmux.homeManager =
+  den.aspects.shell.tmux.homeManager =
     { pkgs, ... }:
     let
       inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
@@ -46,21 +46,21 @@
       };
     in
     {
-      xdg.configFile."tmux/tmux.conf".source = paths.dots + "/config/tmux/tmux.conf";
-      xdg.configFile."tmux/settings.conf".source = paths.dots + "/config/tmux/settings.conf";
-      xdg.configFile."tmux/keybind.conf".source = paths.dots + "/config/tmux/keybind.conf";
-      xdg.configFile."tmux/clipboard.conf".text = clipboardBindings;
-      xdg.configFile."tmux/plugins.conf".source = paths.dots + "/config/tmux/plugins.conf";
-      xdg.configFile."tmux/status-bar/style-1.conf".source =
-        paths.dots + "/config/tmux/status-bar/style-1.conf";
-      xdg.configFile."tmux/status-bar/style-2.conf".source =
-        paths.dots + "/config/tmux/status-bar/style-2.conf";
-      xdg.configFile."tmux/status-bar/style-3.conf".source =
-        paths.dots + "/config/tmux/status-bar/style-3.conf";
-      xdg.configFile."tmux/status-bar/style-4.conf".source =
-        paths.dots + "/config/tmux/status-bar/style-4.conf";
-      xdg.configFile."tmux/status-bar/style-5.conf".source =
-        paths.dots + "/config/tmux/status-bar/style-5.conf";
+      xdg.configFile =
+        xdgSources [
+          "tmux/tmux.conf"
+          "tmux/settings.conf"
+          "tmux/keybind.conf"
+          "tmux/plugins.conf"
+          "tmux/status-bar/style-1.conf"
+          "tmux/status-bar/style-2.conf"
+          "tmux/status-bar/style-3.conf"
+          "tmux/status-bar/style-4.conf"
+          "tmux/status-bar/style-5.conf"
+        ]
+        // {
+          "tmux/clipboard.conf".text = clipboardBindings;
+        };
 
       home.packages = [
         pkgs.tmux

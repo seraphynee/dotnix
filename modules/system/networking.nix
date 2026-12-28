@@ -1,5 +1,5 @@
 {
-  den.aspects.system._.networking = {
+  den.aspects.system.networking = {
     nixos = {
       networking = {
         networkmanager.enable = true;
@@ -11,12 +11,12 @@
     };
   };
 
-  den.aspects.system._.ssh = {
+  den.aspects.system.ssh = {
     nixos = { };
     homeManager = import ../../lib/shell/ssh-bookmarks.nix;
   };
 
-  den.aspects.system._.sshd = {
+  den.aspects.system.sshd = {
     nixos = {
       services.sshd.enable = true;
       services.openssh = {
@@ -30,15 +30,13 @@
       };
     };
 
-    provides = {
-      forward-ports.nixos = {
-        virtualisation.vmVariant.virtualisation.forwardPorts = [
-          {
-            host.port = 2222;
-            guest.port = 22;
-          }
-        ];
-      };
+    forward-ports.nixos = {
+      virtualisation.vmVariant.virtualisation.forwardPorts = [
+        {
+          host.port = 2222;
+          guest.port = 22;
+        }
+      ];
     };
   };
 }

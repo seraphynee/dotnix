@@ -1,6 +1,6 @@
 { paths, ... }:
 {
-  den.aspects.shell._.my-scripts.homeManager =
+  den.aspects.shell.my-scripts.homeManager =
     { pkgs, ... }:
     let
       jjTaskClone = pkgs.writeShellApplication {

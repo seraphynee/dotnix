@@ -1,6 +1,6 @@
 { __findFile, ... }:
 {
-  den.aspects.feature._.development = {
+  den.aspects.feature.development = {
     description = "Shared interactive development environment";
 
     includes = [

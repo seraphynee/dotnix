@@ -1,6 +1,6 @@
 { lib, paths, ... }:
 {
-  den.aspects.apps._.wezterm.homeManager =
+  den.aspects.apps.wezterm.homeManager =
     { pkgs, ... }:
     let
       inherit (pkgs.stdenv.hostPlatform) isDarwin;

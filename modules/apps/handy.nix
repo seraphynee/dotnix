@@ -4,7 +4,7 @@
   ...
 }:
 {
-  den.aspects.apps._.handy = {
+  den.aspects.apps.handy = {
     nixos =
       { pkgs, ... }:
       {
