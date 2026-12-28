@@ -155,6 +155,7 @@
       url = "github:DietrichGebert/ponytail";
       flake = false;
     };
+    rex-rune.url = "gitlab:frankper/rex-rune";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

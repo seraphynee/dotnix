@@ -106,9 +106,29 @@ in
         { pkgs, ... }:
         let
           llmPackages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+          # Seed Zig's cache from Ghostty's mirror to avoid Codeberg Git negotiation
+          # in translate_c. Keep rex-rune's hash for the complete dependency set.
+          aro = pkgs.fetchzip {
+            name = "aro";
+            url = "https://deps.files.ghostty.org/aro-d0c8c4d9c55daa7ef6e40cf0f630a5b5e900989b.tar.gz";
+            hash = "sha256-hGxCOwFcqc+1V55j/4rmvMlwvISRHFwA5eK5CHrLaA8=";
+          };
+          rexRune = inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default.override (
+            { pkgs, ... }:
+            {
+              pkgs = pkgs // {
+                zig.fetchDeps.override =
+                  compiler: args:
+                  (pkgs.zig.fetchDeps.override compiler args).overrideAttrs {
+                    postUnpack = "zig fetch ${aro}";
+                  };
+              };
+            }
+          );
         in
         {
           environment.systemPackages = [
+            rexRune
             # Avoid XWayland upscaling on fractionally scaled displays.
             (llmPackages.chatgpt.override {
               commandLineArgs = "--ozone-platform=wayland";
