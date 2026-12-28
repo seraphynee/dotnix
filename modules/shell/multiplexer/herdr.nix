@@ -98,6 +98,8 @@
         '';
 
         xdg.configFile."herdr/config.toml".source = paths.dots + "/config/herdr/config.toml";
+        xdg.configFile."herdr-app/keys.json".source = paths.dots + "/config/herdr-app/keys.json";
+        xdg.configFile."herdr-app/settings.json".source = paths.dots + "/config/herdr-app/settings.json";
         xdg.configFile."herdr/plugins/config" = {
           source = paths.dots + "/config/herdr/plugins/config";
           recursive = true;
