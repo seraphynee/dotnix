@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  den.aspects.system._.audio.nixos =
+  den.aspects.system.audio.nixos =
     { pkgs, ... }:
     {
       services.pipewire = {
@@ -21,7 +21,7 @@
       ];
     };
 
-  den.aspects.system._.bluetooth.nixos =
+  den.aspects.system.bluetooth.nixos =
     { pkgs, ... }:
     {
       hardware.bluetooth = {
@@ -36,7 +36,7 @@
       ];
     };
 
-  den.aspects.system._.nvidia.nixos =
+  den.aspects.system.nvidia.nixos =
     { lib, ... }:
     {
       nixpkgs.config.allowUnfreePredicate =
@@ -61,7 +61,7 @@
       };
     };
 
-  den.aspects.system._.tpm.nixos = {
+  den.aspects.system.tpm.nixos = {
     boot.initrd = {
       systemd.tpm2.enable = true;
 

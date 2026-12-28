@@ -1,6 +1,6 @@
 { __findFile, ... }:
 {
-  den.aspects.desktop._.wm.provides.niri = {
+  den.aspects.desktop.wm.niri = {
     includes = [
       <desktop/wm>
       <desktop/noctalia-greeter>

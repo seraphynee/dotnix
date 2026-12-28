@@ -1,5 +1,5 @@
 _: {
-  den.aspects.apps._.firefox = {
+  den.aspects.apps.firefox = {
     nixos =
       { pkgs, ... }:
       {

@@ -1,14 +1,14 @@
 { paths, ... }:
 {
   # Lla
-  den.aspects.shell._.lla.homeManager =
+  den.aspects.shell.lla.homeManager =
     { pkgs, ... }:
     {
       home.packages = [ pkgs.lla ];
       xdg.configFile."lla/config.toml".source = paths.dots + "/config/lla/config.toml";
     };
   # Pet
-  den.aspects.shell._.pet.homeManager =
+  den.aspects.shell.pet.homeManager =
     { pkgs, ... }:
     {
       home.packages = [ pkgs.pet ];
@@ -18,14 +18,14 @@
       };
     };
   # Superfile
-  den.aspects.shell._.superfile.homeManager =
+  den.aspects.shell.superfile.homeManager =
     { pkgs, ... }:
     {
       home.packages = [ pkgs.superfile ];
       xdg.configFile."superfile/config.toml".source = paths.dots + "/config/superfile/config.toml";
     };
   # Television
-  den.aspects.shell._.television.homeManager =
+  den.aspects.shell.television.homeManager =
     { pkgs, ... }:
     {
       home.packages = [
@@ -45,7 +45,7 @@
       };
     };
   # Yazi
-  den.aspects.shell._.yazi = {
+  den.aspects.shell.yazi = {
     nixos =
       { pkgs, ... }:
       {

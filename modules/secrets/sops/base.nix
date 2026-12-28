@@ -11,7 +11,7 @@ let
     ;
 in
 {
-  den.aspects.secrets._.sops = {
+  den.aspects.secrets.sops = {
     homeManager = mkHomeManagerSops {
       defaultSopsFile = sharedSopsFile;
       secrets = {

@@ -1,6 +1,6 @@
-{ paths, ... }:
+{ paths, xdgSources, ... }:
 {
-  den.aspects.shell._.fish.homeManager =
+  den.aspects.shell.fish.homeManager =
     { pkgs, ... }:
     let
       inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
@@ -72,30 +72,33 @@
       );
     in
     {
-      xdg.configFile."fish/fish_plugins".source = paths.dots + "/config/fish/fish_plugins";
-      xdg.configFile."fish/functions" = {
-        source = paths.dots + "/config/fish/functions";
-        recursive = true;
-      };
-      xdg.configFile."fish/conf.d/colors.fish".source = paths.dots + "/config/fish/conf.d/colors.fish";
-      xdg.configFile."fish/conf.d/bat.fish".source = paths.dots + "/config/fish/conf.d/bat.fish";
-      xdg.configFile."fish/conf.d/common_functions.fish".source =
-        paths.dots + "/config/fish/conf.d/common_functions.fish";
-      xdg.configFile."fish/conf.d/common_aliases.fish" = {
-        text = commonAliasesFish;
-      };
-      xdg.configFile."fish/conf.d/chezmoi.fish".source = paths.dots + "/config/fish/conf.d/chezmoi.fish";
-      xdg.configFile."fish/conf.d/abbreviations.fish".source =
-        paths.dots + "/config/fish/conf.d/abbreviations.fish";
-      xdg.configFile."fish/conf.d/jujutsu.fish".source = paths.dots + "/config/fish/conf.d/jujutsu.fish";
-      xdg.configFile."fish/conf.d/yazi.fish".source = paths.dots + "/config/fish/conf.d/yazi.fish";
-      xdg.configFile."fish/conf.d/pet.fish".source = paths.dots + "/config/fish/conf.d/pet.fish";
-      xdg.configFile."fish/conf.d/sk-git.fish".source = paths.dots + "/config/fish/conf.d/sk-git.fish";
-      xdg.configFile."fish/conf.d/skim.fish".source = paths.dots + "/config/fish/conf.d/skim.fish";
-      xdg.configFile."fish/conf.d/zoxide.fish".source = paths.dots + "/config/fish/conf.d/zoxide.fish";
-      xdg.configFile."fish/completions/just.fish".text = ''
-        command just --completions fish | source
-      '';
+      xdg.configFile =
+        xdgSources [
+          "fish/fish_plugins"
+          "fish/conf.d/colors.fish"
+          "fish/conf.d/bat.fish"
+          "fish/conf.d/common_functions.fish"
+          "fish/conf.d/chezmoi.fish"
+          "fish/conf.d/abbreviations.fish"
+          "fish/conf.d/jujutsu.fish"
+          "fish/conf.d/yazi.fish"
+          "fish/conf.d/pet.fish"
+          "fish/conf.d/sk-git.fish"
+          "fish/conf.d/skim.fish"
+          "fish/conf.d/zoxide.fish"
+        ]
+        // {
+          "fish/functions" = {
+            source = paths.dots + "/config/fish/functions";
+            recursive = true;
+          };
+          "fish/conf.d/common_aliases.fish" = {
+            text = commonAliasesFish;
+          };
+          "fish/completions/just.fish".text = ''
+            command just --completions fish | source
+          '';
+        };
 
       programs = {
         command-not-found.enable = false;
@@ -165,5 +168,5 @@
     };
 
   # NixOS translates the Fish environment setup during the system build.
-  den.aspects.shell._.fish.nixos.programs.fish.useBabelfish = true;
+  den.aspects.shell.fish.nixos.programs.fish.useBabelfish = true;
 }

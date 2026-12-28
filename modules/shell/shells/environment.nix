@@ -1,6 +1,6 @@
 { lib, paths, ... }:
 {
-  den.aspects.shell._.env.homeManager =
+  den.aspects.shell.env.homeManager =
     { config, lib, ... }:
     let
       runtimeSecretNames = {
@@ -120,7 +120,7 @@
         "# @XDG_USER_DIR_ASSIGNMENTS@" = userDirAssignmentsZsh;
       };
     };
-  den.aspects.shell._.env.nixos = {
+  den.aspects.shell.env.nixos = {
     environment.variables = {
       EDITOR = "nvim";
       VISUAL = "nvim";

@@ -1,6 +1,6 @@
 { paths, ... }:
 {
-  den.aspects.shell._.formatters.homeManager =
+  den.aspects.shell.formatters.homeManager =
     { pkgs, ... }:
     {
       home.packages = with pkgs; [

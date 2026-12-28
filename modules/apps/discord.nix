@@ -1,6 +1,6 @@
 { __findFile, ... }:
 {
-  den.aspects.apps._.discord = {
+  den.aspects.apps.discord = {
     nixos =
       { pkgs, ... }:
       {

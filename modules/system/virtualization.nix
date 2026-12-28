@@ -1,5 +1,5 @@
 {
-  den.aspects.system._.podman.nixos = {
+  den.aspects.system.podman.nixos = {
     virtualisation.podman = {
       enable = true;
       dockerCompat = true;
@@ -9,7 +9,7 @@
     virtualisation.oci-containers.backend = "podman";
   };
 
-  den.aspects.system._.virt.nixos =
+  den.aspects.system.virt.nixos =
     { lib, options, ... }:
     lib.mkMerge [
       {

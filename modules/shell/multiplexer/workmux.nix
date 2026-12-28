@@ -1,6 +1,6 @@
 { inputs, paths, ... }:
 {
-  den.aspects.shell._.workmux.homeManager =
+  den.aspects.shell.workmux.homeManager =
     {
       pkgs,
       ...

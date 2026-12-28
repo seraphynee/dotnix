@@ -1,6 +1,6 @@
 { inputs, lib, ... }:
 {
-  den.aspects.system._.impermanence.nixos =
+  den.aspects.system.impermanence.nixos =
     { pkgs, ... }:
     {
       imports = [ inputs.impermanence.nixosModules.impermanence ];

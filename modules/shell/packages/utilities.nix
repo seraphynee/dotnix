@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  den.aspects.shell._.utils.homeManager =
+  den.aspects.shell.utils.homeManager =
     {
       config,
       lib,

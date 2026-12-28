@@ -11,7 +11,7 @@ let
   ];
 in
 {
-  den.aspects.disko._.btrfs.nixos.disko = {
+  den.aspects.disko.btrfs.nixos.disko = {
     devices = {
       disk = {
         btrfs = {

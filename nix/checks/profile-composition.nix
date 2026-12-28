@@ -39,6 +39,17 @@
         && !(builtins.pathExists (repositoryRoot + "/modules/profiles.nix"));
     in
     {
+      checks.standalone-homes =
+        let
+          homes = self.homeConfigurations;
+        in
+        assert homes.seraphynee.config.sops.secrets ? "llm/context7_apikey";
+        assert builtins.isString homes.seraphynee.activationPackage.drvPath;
+        assert builtins.isString homes.admin.activationPackage.drvPath;
+        pkgs.runCommand "standalone-homes" { } ''
+          touch "$out"
+        '';
+
       checks.profile-composition =
         assert removedInputsAbsent;
         assert compositionLayoutMatches;

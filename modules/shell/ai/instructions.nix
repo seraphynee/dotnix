@@ -1,6 +1,6 @@
 { inputs, paths, ... }:
 {
-  den.aspects.shell._.ai = {
+  den.aspects.shell.ai = {
     homeManager =
       { config, lib, ... }:
       let

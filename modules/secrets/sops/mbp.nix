@@ -16,7 +16,7 @@ let
     ;
 in
 {
-  den.aspects.secrets._.sops.provides = {
+  den.aspects.secrets.sops = {
     mbp = {
       includes = [ <secrets/sops> ];
 

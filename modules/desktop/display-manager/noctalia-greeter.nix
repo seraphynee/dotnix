@@ -1,11 +1,11 @@
 { inputs, ... }:
 {
-  den.aspects.desktop._.noctalia-greeter.nixos =
+  den.aspects.desktop.noctalia-greeter.nixos =
     { pkgs, ... }:
     {
       imports = [ inputs.noctalia-greeter.nixosModules.default ];
 
-      programs.noctalia-greeter = {
+      services.displayManager.noctalia-greeter = {
         enable = true;
         settings = {
           cursor = {

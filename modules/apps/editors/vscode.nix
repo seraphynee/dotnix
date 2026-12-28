@@ -1,6 +1,6 @@
 { paths, ... }:
 {
-  den.aspects.apps._.vscode = {
+  den.aspects.apps.vscode = {
     homeManager = {
       xdg.configFile."vscode" = {
         source = paths.dots + "/config/vscode";

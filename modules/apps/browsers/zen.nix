@@ -1,6 +1,6 @@
 { inputs, lib, ... }:
 {
-  den.aspects.apps._.zen = {
+  den.aspects.apps.zen = {
     homeManager =
       {
         pkgs,

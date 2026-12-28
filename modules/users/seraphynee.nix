@@ -1,16 +1,27 @@
 {
   __findFile,
   constants,
+  inputs,
+  lib,
   ...
 }:
+let
+  inherit (constants.user.seraphynee) username gitUser email;
+in
 {
-  den.homes.x86_64-linux.${constants.user.seraphynee.username} = { };
+  den.homes.x86_64-linux.${username}.pkgs = import inputs.nixpkgs {
+    system = "x86_64-linux";
+    config.allowUnfree = true;
+  };
 
-  den.aspects.${constants.user.seraphynee.username} = {
+  # Standalone homes have no host aspect to supply the shared SOPS templates.
+  den.schema.home.includes = [
+    ({ home, ... }: lib.optionalAttrs (home.userName == username) { includes = [ <secrets/sops> ]; })
+  ];
+
+  den.aspects.${username} = {
     includes = [
-      <den/host-aspects>
       <den/primary-user>
-
       (<den/user-shell> "fish")
 
       <feature/development>
@@ -24,11 +35,11 @@
 
     homeManager.dotnix.vcs = {
       identity = {
-        name = constants.user.seraphynee.gitUser;
-        email = constants.user.seraphynee.email;
+        name = gitUser;
+        inherit email;
       };
       github = {
-        username = constants.user.seraphynee.gitUser;
+        username = gitUser;
         patSecret = "keys/pat/ghspy-pat";
       };
       signing.keySecret = "keys/ssh/github/signing/ghspy-pub";
@@ -40,12 +51,9 @@
     };
 
     nixos =
+      { config, ... }:
       {
-        config,
-        ...
-      }:
-      {
-        users.users.${constants.user.seraphynee.username} = {
+        users.users.${username} = {
           extraGroups = [
             "incus-admin"
             "input"
@@ -53,7 +61,7 @@
             "kvm" # Docker Sandboxes microVMs
           ];
 
-          hashedPasswordFile = config.sops.secrets."passwords/${constants.user.seraphynee.username}".path;
+          hashedPasswordFile = config.sops.secrets."passwords/${username}".path;
           openssh.authorizedKeys.keys = [
             "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICspqdai1ehCDaPlUvuhCfS8/mTGNc87NkwMlta0Jzg/"
           ];

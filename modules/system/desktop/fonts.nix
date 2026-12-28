@@ -1,5 +1,5 @@
 _: {
-  den.aspects.system._.fonts.nixos =
+  den.aspects.system.fonts.nixos =
     { pkgs, ... }:
     {
       fonts = {

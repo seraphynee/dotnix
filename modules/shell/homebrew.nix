@@ -4,7 +4,7 @@
   ...
 }:
 {
-  den.aspects.shell._.homebrew.darwin =
+  den.aspects.shell.homebrew.darwin =
     { config, ... }:
     {
       assertions = [

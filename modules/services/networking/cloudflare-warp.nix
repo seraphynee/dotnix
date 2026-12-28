@@ -1,5 +1,5 @@
 {
-  den.aspects.services._."cloudflare-warp".nixos =
+  den.aspects.services."cloudflare-warp".nixos =
     { pkgs, ... }:
     {
       environment.systemPackages = [ pkgs.cloudflare-warp ];
