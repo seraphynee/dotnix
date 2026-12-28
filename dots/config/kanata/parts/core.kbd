@@ -39,7 +39,16 @@
   @lmet_tab  q  w  e  r  t  y  u  i  o  p  [  ]  \
   @thl-caps-nav  @a  @s  @d  @f  g  h  @j  @k  @l  @thl-semicolon-tmux  '  @thl-ret-herdr
   lsft  z  x  c  v  b  n  m  ,  .  /  rsft
-  lctl  lmet  lalt  @thl-spc-symbols  ralt  rmet  rctl
+  lctl  lmet  lalt  @thl-spc-symbols  @conditional_ralt@  rmet  rctl
+)
+
+;; Hold Right Alt on Linux. Mango handles the Super+Alt shortcuts.
+(deflayermap (apps)
+  d M-A-d
+  g M-A-g
+  p M-A-p
+  x M-A-x
+  z M-A-z
 )
 
 ;; Navigation layer.

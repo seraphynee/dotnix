@@ -78,6 +78,8 @@ let
       };
 
       core = render (paths.dots + "/config/kanata/parts/core.kbd") {
+        "@conditional_ralt@" =
+          if pkgs.stdenv.hostPlatform.isLinux then "(layer-while-held apps)" else "ralt";
         "@conditional_lmet_tab@" = conditionalLmetTab;
         "@conditional_home_row_mods@" = conditionalHomeRowMods;
         "@conditional_nav_mods@" = conditionalNavMods;
