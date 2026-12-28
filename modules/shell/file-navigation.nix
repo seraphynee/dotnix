@@ -28,7 +28,17 @@
   den.aspects.shell._.television.homeManager =
     { pkgs, ... }:
     {
-      home.packages = [ pkgs.television ];
+      home.packages = [
+        # Cargo 1.100 splits the crate name and hash in OUT_DIR, so Television
+        # 0.15.9's build.rs writes the man page one directory deeper.
+        (pkgs.television.overrideAttrs (old: {
+          postInstall =
+            builtins.replaceStrings
+              [ "${pkgs.stdenv.hostPlatform.rust.cargoShortTarget}/assets/tv.1" ]
+              [ "${pkgs.stdenv.hostPlatform.rust.cargoShortTarget}/release/assets/tv.1" ]
+              old.postInstall;
+        }))
+      ];
       xdg.configFile."television" = {
         source = paths.dots + "/config/television";
         recursive = true;

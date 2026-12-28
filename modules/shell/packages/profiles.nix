@@ -45,7 +45,12 @@
               zip # Create ZIP archives
               p7zip # 7z compression utility
               ffmpeg # Multimedia framework
-              gifski # High-quality GIF encoder
+              # gifski's bindgen 0.64 loses AVFormatContext fields with Clang 23.
+              (gifski.overrideAttrs (old: {
+                preBuild = (old.preBuild or "") + ''
+                  export LIBCLANG_PATH="${llvmPackages_21.libclang.lib}/lib"
+                '';
+              }))
               imagemagick # Image manipulation toolkit
               mkpasswd # Make password hash
               ouch # Command-line utility for easily compressing and decompressing files and directories
