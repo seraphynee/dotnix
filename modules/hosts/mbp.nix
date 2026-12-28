@@ -1,6 +1,7 @@
 {
   __findFile,
   constants,
+  inputs,
   ...
 }:
 {
@@ -18,10 +19,16 @@
 
     homeManager =
       { pkgs, ... }:
+      let
+        llmPackages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+      in
       {
-        home.packages = with pkgs; [
-          nil
-          nh
+        home.packages = [
+          pkgs.nil
+          pkgs.nh
+          llmPackages.antigravity-cli
+          llmPackages.antigravity-hub
+          llmPackages.herdr-app
         ];
       };
 

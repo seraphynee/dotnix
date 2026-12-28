@@ -77,7 +77,10 @@ in
               llmPackages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
             in
             lib.optionals isDarwin [
+              llmPackages.antigravity-cli
+              llmPackages.antigravity-hub
               llmPackages.chatgpt
+              llmPackages.herdr-app
               llmPackages.opencode2-desktop
             ];
 
@@ -128,6 +131,9 @@ in
         in
         {
           environment.systemPackages = [
+            llmPackages.antigravity-cli
+            llmPackages.antigravity-hub
+            llmPackages.herdr-app
             rexRune
             # Avoid XWayland upscaling on fractionally scaled displays.
             (llmPackages.chatgpt.override {
