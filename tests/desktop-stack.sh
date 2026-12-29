@@ -5,6 +5,7 @@ set -euo pipefail
 : "${MANGO_BIN:?set MANGO_BIN to the Mango executable}"
 : "${NOCTALIA_BIN:?set NOCTALIA_BIN to the Noctalia executable}"
 : "${NOCTALIA_CONFIG:?set NOCTALIA_CONFIG to the generated Noctalia config}"
+: "${NOCTALIA_PLUGIN_SOURCE:?set NOCTALIA_PLUGIN_SOURCE to the pinned plugin directory}"
 : "${MANGO_SESSION_ENABLED:?set MANGO_SESSION_ENABLED to true or false}"
 
 mango_config_dir="${DOTNIX_ROOT}/dots/config/mango"
@@ -18,6 +19,11 @@ if grep -q '\[ERROR\]' <<<"${validation_output}"; then
 fi
 
 test -x "${NOCTALIA_BIN}"
+command -v gpu-screen-recorder >/dev/null
+command -v slurp >/dev/null
+"${NOCTALIA_BIN}" plugins lint "${NOCTALIA_PLUGIN_SOURCE}/screen_recorder"
+grep -Fqx 'enabled = ["noctalia/screen_recorder"]' "${NOCTALIA_CONFIG}"
+grep -Fqx 'video_source = "region"' "${NOCTALIA_CONFIG}"
 "${NOCTALIA_BIN}" --help | grep -q 'msg <command>'
 
 if ! noctalia_validation_output="$("${NOCTALIA_BIN}" config validate "${NOCTALIA_CONFIG}" 2>&1)"; then

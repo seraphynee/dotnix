@@ -23,7 +23,6 @@
       <shell/llm-agents>
       <shell/my-scripts>
       <shell/nano>
-      <shell/ocr>
       <shell/pet>
       <shell/sbx>
       <shell/superfile>

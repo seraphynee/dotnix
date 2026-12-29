@@ -120,10 +120,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     momoi-say.url = "github:haruki-nikaidou/momoisay-rs";
-    msnap = {
-      url = "github:atheeq-rhxn/msnap";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     nix-homebrew = {
       url = "github:zhaofengli/nix-homebrew";
@@ -150,6 +146,10 @@
     noctalia-greeter = {
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    noctalia-plugins = {
+      url = "github:noctalia-dev/official-plugins";
+      flake = false;
     };
     ponytail = {
       url = "github:DietrichGebert/ponytail";
