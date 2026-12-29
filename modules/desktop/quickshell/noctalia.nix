@@ -28,8 +28,25 @@
             enable = true;
             # Start Noctalia from Mango only to avoid duplicate/racy startup.
             systemd.enable = false;
+            extraPackages = [
+              pkgs.gpu-screen-recorder
+              pkgs.slurp
+            ];
 
             settings = {
+              plugins = {
+                enabled = [ "noctalia/screen_recorder" ];
+                source = [
+                  {
+                    name = "official";
+                    kind = "path";
+                    location = "${inputs.noctalia-plugins}";
+                    enabled = true;
+                  }
+                ];
+              };
+              plugin_settings."noctalia/screen_recorder".video_source = "region";
+
               battery.warning_threshold = 30;
               bluetooth.connect_when_enabled = true;
               notification.follow_focused_output = true;
@@ -56,6 +73,7 @@
                   ];
                   center = [ "taskbar" ];
                   end = [
+                    "privacy"
                     "media"
                     "clock"
                   ];
@@ -88,6 +106,7 @@
 
               lockscreen = {
                 enabled = true;
+                dnd = true;
                 lock_before_suspend = true;
               };
 
@@ -167,6 +186,14 @@
 
               system.monitor.enabled = true;
 
+              wallpaper = {
+                transition = [
+                  "diamond"
+                  "crt"
+                ];
+                sync_transitions = true;
+              };
+
               theme = {
                 mode = "dark";
                 source = "wallpaper";
@@ -179,8 +206,14 @@
                   display_mode = "glyph";
                   show_label = true;
                 };
+                privacy = {
+                  type = "privacy";
+                  hide_inactive = true;
+                };
                 media = {
                   type = "media";
+                  circular_album_art = true;
+                  rotate_album_art = true;
                   title_scroll = "while_playing";
                   max_length = 180;
                 };

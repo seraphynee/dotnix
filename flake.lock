@@ -1081,26 +1081,6 @@
         "type": "github"
       }
     },
-    "msnap": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1784479525,
-        "narHash": "sha256-Iy15f5dPO3WC/W1avDNYQdFERSXHxwH7ZrpUcIFeLhw=",
-        "owner": "atheeq-rhxn",
-        "repo": "msnap",
-        "rev": "c2df4e03ad52854f652da18fef0d99f8988588ca",
-        "type": "github"
-      },
-      "original": {
-        "owner": "atheeq-rhxn",
-        "repo": "msnap",
-        "type": "github"
-      }
-    },
     "multiverse": {
       "locked": {
         "lastModified": 1798360247,
@@ -1547,6 +1527,22 @@
         "type": "github"
       }
     },
+    "noctalia-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798418884,
+        "narHash": "sha256-GyZkDuklJnHnSgdqtuKFBdY5MaYyI9sPnY5NoExIKdU=",
+        "owner": "noctalia-dev",
+        "repo": "official-plugins",
+        "rev": "d970c00ad135fa53a81576964180883dc93db920",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "official-plugins",
+        "type": "github"
+      }
+    },
     "ponytail": {
       "flake": false,
       "locked": {
@@ -1635,7 +1631,6 @@
         "llm-agents": "llm-agents",
         "mango": "mango",
         "momoi-say": "momoi-say",
-        "msnap": "msnap",
         "multiverse": "multiverse",
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
@@ -1647,6 +1642,7 @@
         ],
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
+        "noctalia-plugins": "noctalia-plugins",
         "ponytail": "ponytail",
         "rex-rune": "rex-rune",
         "sops-nix": "sops-nix",

@@ -22,6 +22,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    noctalia-plugins = {
+      url = "github:noctalia-dev/official-plugins";
+      flake = false;
+    };
+
     # Dedicated module and newer package than nixpkgs.
     dms = {
       url = "github:AvengeMedia/DankMaterialShell/stable";
@@ -31,12 +36,6 @@
     # Dedicated module and newer package than nixpkgs.
     mango = {
       url = "github:DreamMaoMao/mango";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Package unavailable in nixpkgs.
-    msnap = {
-      url = "github:atheeq-rhxn/msnap";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

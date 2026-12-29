@@ -19,13 +19,15 @@
               noctaliaPackage
               pkgs.bash
               pkgs.gnugrep
-            ];
+            ]
+            ++ acerusHome.programs.noctalia.extraPackages;
           }
           ''
             export DOTNIX_ROOT=${../..}
             export MANGO_BIN=${mangoPackage}/bin/mango
             export NOCTALIA_BIN=${noctaliaPackage}/bin/noctalia
             export NOCTALIA_CONFIG=${noctaliaConfig}
+            export NOCTALIA_PLUGIN_SOURCE=${(builtins.head acerusHome.programs.noctalia.settings.plugins.source).location}
             export MANGO_SESSION_ENABLED=${if mangoSessionEnabled then "true" else "false"}
             bash ${../../tests/desktop-stack.sh}
             touch "$out"
