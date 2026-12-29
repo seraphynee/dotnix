@@ -31,6 +31,18 @@
 
             settings = {
               battery.warning_threshold = 30;
+              bluetooth.connect_when_enabled = true;
+              notification.follow_focused_output = true;
+              osd.follow_focused_output = true;
+
+              calendar = {
+                enabled = true;
+                reminders = {
+                  enabled = true;
+                  use_event_reminders = true;
+                  default_lead_minutes = 10;
+                };
+              };
 
               bar = {
                 order = [ "main" ];
@@ -42,12 +54,10 @@
                     "bluetooth"
                     "battery"
                   ];
-                  center = [
-                    "clock"
-                    "workspaces"
-                  ];
+                  center = [ "taskbar" ];
                   end = [
                     "media"
+                    "clock"
                   ];
                 };
               };
@@ -89,6 +99,15 @@
                 launcher = {
                   app_grid = false;
                   compact = true;
+                  providers = {
+                    panels.global = true;
+                    emoji.global = true;
+                  };
+                };
+
+                window_switcher = {
+                  style = "icons";
+                  mru = true;
                 };
 
                 panel = {
@@ -160,16 +179,29 @@
                   display_mode = "glyph";
                   show_label = true;
                 };
+                media = {
+                  type = "media";
+                  title_scroll = "while_playing";
+                  max_length = 180;
+                };
                 clock = {
                   type = "clock";
-                  format = "{:%H:%M}";
+                  format = "{:%a, %d %b  %H:%M}";
                   vertical_format = "{:%H\n%M}";
                 };
-                workspaces = {
-                  type = "workspaces";
-                  hide_when_empty = true;
+                taskbar = {
+                  type = "taskbar";
+                  group_by_workspace = true;
+                  workspace_group_content = "icons";
+                  workspace_group_capsule = false;
+                  minimal = true;
+                  prefer_symbolic_icons = true;
+                  # 20 logical pixels at the default bar scale (30 at 1.5x, 36 at 1.8x).
+                  icon_scale = 1.25;
+                  hide_empty_workspaces = true;
                   label_source = "id";
-                  show_labels = true;
+                  show_workspace_label = true;
+                  workspace_label_placement = "inside";
                 };
                 cpu = {
                   type = "sysmon";
