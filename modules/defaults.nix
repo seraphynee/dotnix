@@ -62,10 +62,7 @@
               "pipe-operators"
               "recursive-nix"
             ];
-            trusted-users = [
-              "root"
-              "@wheel"
-            ];
+            trusted-users = [ "root" ];
             substituters = [
               "https://cache.nixos.org/"
               "https://nix-community.cachix.org"
