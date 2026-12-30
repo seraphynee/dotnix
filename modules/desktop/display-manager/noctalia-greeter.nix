@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, constants, ... }:
 {
   den.aspects.desktop.noctalia-greeter.nixos =
     { pkgs, ... }:
@@ -9,9 +9,8 @@
         enable = true;
         settings = {
           cursor = {
-            theme = "Bibata-Modern-Ice";
-            size = 24;
-            path = "${pkgs.bibata-cursors}/share/icons";
+            inherit (constants.cursor) theme size;
+            path = "${constants.cursor.package pkgs}/share/icons";
           };
           keyboard.layout = "us";
         };

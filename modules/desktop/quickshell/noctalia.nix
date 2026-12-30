@@ -111,6 +111,7 @@
               };
 
               shell = {
+                polkit_agent = true;
                 clipboard_enabled = true;
                 font_family = "IoskeleyMonoTerm Nerd Font";
                 time_format = "{:%H:%M}";

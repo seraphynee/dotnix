@@ -1,11 +1,11 @@
-_: {
+{ constants, ... }: {
   den.aspects.desktop.wm = {
     homeManager =
       { pkgs, lib, ... }:
       {
         home.sessionVariables = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-          XCURSOR_THEME = "Bibata-Modern-Ice";
-          XCURSOR_SIZE = 24;
+          XCURSOR_THEME = constants.cursor.theme;
+          XCURSOR_SIZE = constants.cursor.size;
         };
       };
 
@@ -18,7 +18,7 @@ _: {
 
         environment.systemPackages = with pkgs; [
           nautilus # File Manager
-          bibata-cursors
+          (constants.cursor.package pkgs)
         ];
       };
   };

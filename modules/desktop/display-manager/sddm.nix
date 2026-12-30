@@ -1,4 +1,4 @@
-_: {
+{ constants, ... }: {
   den.aspects.desktop.sddm.nixos =
     { pkgs, ... }:
     let
@@ -25,8 +25,8 @@ _: {
           wayland.enable = true;
 
           settings.Theme = {
-            CursorTheme = "Bibata-Modern-Ice";
-            CursorSize = 24;
+            CursorTheme = constants.cursor.theme;
+            CursorSize = constants.cursor.size;
           };
         };
       };
