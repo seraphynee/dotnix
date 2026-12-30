@@ -19,7 +19,6 @@ in
       {
         users.users.${username} = {
           extraGroups = [
-            "incus-admin"
             "uinput"
           ];
 
