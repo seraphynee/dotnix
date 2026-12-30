@@ -23,7 +23,11 @@
             ++ acerusHome.programs.noctalia.extraPackages;
           }
           ''
-            export DOTNIX_ROOT=${../..}
+            export MANGO_CONFIG_DIR="$PWD/mango"
+            mkdir "$MANGO_CONFIG_DIR"
+            cp -R ${acerusHome.xdg.configFile."mango".source}/. "$MANGO_CONFIG_DIR/"
+            chmod u+w "$MANGO_CONFIG_DIR"
+            cp ${acerusHome.xdg.configFile."mango/cursor.conf".source} "$MANGO_CONFIG_DIR/cursor.conf"
             export MANGO_BIN=${mangoPackage}/bin/mango
             export NOCTALIA_BIN=${noctaliaPackage}/bin/noctalia
             export NOCTALIA_CONFIG=${noctaliaConfig}
