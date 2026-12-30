@@ -36,15 +36,30 @@
         &&
           lib.hasInfix home.sops.placeholder."llm/openrouter_apikey"
             home.sops.templates."opencode-config.json".content;
+      permitsSsh =
+        rules:
+        lib.elem 22 rules.allowedTCPPorts
+        || lib.any (range: range.from <= 22 && range.to >= 22) rules.allowedTCPPortRanges;
       secureWorkstation =
         config:
         let
+          ssh = config.services.openssh;
+          firewall = config.networking.firewall;
+          tailnet = config.services.tailscale.interfaceName;
           users = lib.filterAttrs (_: user: user.isNormalUser) config.users.users;
           excludedGroup =
             group:
             lib.all (user: user.group != group && !(lib.elem group user.extraGroups)) (lib.attrValues users)
             && lib.intersectLists (lib.attrNames users) (config.users.groups.${group}.members or [ ]) == [ ];
         in
+        assert ssh.enable && !ssh.openFirewall && ssh.ports == [ 22 ];
+        assert !ssh.settings.PasswordAuthentication && !ssh.settings.KbdInteractiveAuthentication;
+        assert ssh.settings.PermitRootLogin == "no" && ssh.settings.AllowAgentForwarding == "no";
+        assert firewall.enable && !permitsSsh firewall;
+        assert permitsSsh firewall.interfaces.${tailnet};
+        assert lib.all (name: name == tailnet || !(permitsSsh firewall.interfaces.${name})) (
+          lib.attrNames firewall.interfaces
+        );
         assert scopedCredentials config.home-manager.users.seraphynee;
         assert excludedGroup "incus-admin";
         assert excludedGroup "input" && excludedGroup "uinput";
@@ -60,6 +75,7 @@
     in
     {
       checks.workstation-security =
+        assert permitsSsh self.nixosConfigurations.vps.config.networking.firewall;
         assert lib.all secureWorkstation workstations;
         pkgs.runCommand "workstation-security" { } ''
           touch "$out"

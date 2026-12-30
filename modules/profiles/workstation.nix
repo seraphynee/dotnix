@@ -3,6 +3,17 @@
   den.aspects.profile.workstation = {
     description = "Shared workstation system, desktop, application, and service capabilities";
 
+    nixos =
+      { config, ... }:
+      {
+        services.openssh = {
+          openFirewall = false;
+          settings.AllowAgentForwarding = "no";
+        };
+        networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
+          config.services.openssh.ports;
+      };
+
     includes = [
       <system/audio>
       <system/fonts>
