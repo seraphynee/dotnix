@@ -1,4 +1,5 @@
 {
+  constants,
   paths,
   __findFile,
   inputs,
@@ -27,6 +28,10 @@
           source = paths.dots + "/config/mango";
           recursive = true;
         };
+        xdg.configFile."mango/cursor.conf".text = ''
+          cursor_theme=${constants.cursor.theme}
+          cursor_size=${toString constants.cursor.size}
+        '';
       };
 
     nixos =

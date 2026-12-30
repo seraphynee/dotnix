@@ -1,5 +1,11 @@
 {
   _module.args.constants = {
+    cursor = {
+      package = pkgs: pkgs.capitaine-cursors;
+      theme = "capitaine-cursors";
+      size = 24;
+    };
+
     user = {
       chianyung = {
         username = "chianyung";
