@@ -60,7 +60,6 @@
                   pkgs.coreutils
                   pkgs.gnugrep
                   pkgs.openssh
-                  pkgs.just
                   pkgs.jq
                 ];
               }

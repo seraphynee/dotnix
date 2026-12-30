@@ -26,8 +26,8 @@ where <host> is the physical host name and <disk> is its configured
 
 Examples:
   nix run .#bootstrap -- --host acerus --target root@192.168.1.20 --host-fingerprint "$fingerprint" --age-identity "$machine_key"
-  just bootstrap acerus root@192.168.1.20 --host-fingerprint "$fingerprint" --age-identity "$machine_key"
-  just bootstrap-preflight acerus root@192.168.1.20 --host-fingerprint "$fingerprint" --age-identity "$machine_key"
+  bootstrap acerus root@192.168.1.20 --host-fingerprint "$fingerprint" --age-identity "$machine_key"
+  bootstrap-preflight acerus root@192.168.1.20 --host-fingerprint "$fingerprint" --age-identity "$machine_key"
 EOF
 }
 

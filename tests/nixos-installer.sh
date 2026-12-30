@@ -90,12 +90,17 @@ assert_no_install_or_secret_leak() {
   assert_tmp_clean
 }
 
-justfile=$repo_root/justfile
-just_list=$(just --justfile "$justfile" --list --unsorted)
-assert_contains "$just_list" 'bootstrap host target'
-assert_contains "$just_list" 'bootstrap-preflight host target'
-if grep -Eq -- '--host-target|github:nix-community/(nixos-anywhere|disko)' "$justfile"; then
-  fail 'justfile retains an invalid or unpinned bootstrap invocation'
+devenv_file=$repo_root/devenv.nix
+grep -Fq 'bootstrap = {' "$devenv_file" ||
+  fail 'devenv.nix is missing bootstrap script'
+grep -Fq 'bootstrap-preflight = {' "$devenv_file" ||
+  fail 'devenv.nix is missing bootstrap-preflight script'
+grep -Fq 'nix run .#bootstrap -- --host "$host" --target "$target" --preflight "$@"' "$devenv_file" ||
+  fail 'devenv.nix bootstrap-preflight does not invoke pinned .#bootstrap with --preflight'
+grep -Fq 'nix run .#bootstrap -- --host "$host" --target "$target" "$@"' "$devenv_file" ||
+  fail 'devenv.nix bootstrap does not invoke pinned .#bootstrap'
+if grep -Eq -- '--host-target|github:nix-community/(nixos-anywhere|disko)' "$devenv_file"; then
+  fail 'devenv.nix retains an invalid or unpinned bootstrap invocation'
 fi
 bootstrap_module=$repo_root/nix/bootstrap.nix
 grep -Fq 'builtins.hasAttr "nixos-anywhere" inputs' "$bootstrap_module" ||
@@ -605,8 +610,8 @@ assert_no_destructive_calls 'bootstrap-key preflight'
 
 runbook=$repo_root/docs/nixos-installer-bootstrap-ssh.md
 for expected in \
-  'just bootstrap-preflight acerus root@' \
-  'just bootstrap acerus root@' \
+  'bootstrap-preflight acerus root@' \
+  'bootstrap acerus root@' \
   '/dev/disk/by-id/' \
   'nixos-facter' \
   'acerus-installer' \

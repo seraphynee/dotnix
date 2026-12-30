@@ -4,7 +4,7 @@ layouts:
   - id: codex-editor
     # Dijalankan sebelum layout lain dibuat
     setup:
-      command: direnv allow
+      command: devenv allow
       blocking: true
     tabs:
       - title: editor

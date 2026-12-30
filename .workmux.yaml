@@ -1,7 +1,7 @@
 ---
 mode: session
 post_create:
-  - direnv allow
+  - devenv allow
 windows:
   - name: ai
     panes:
