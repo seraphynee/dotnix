@@ -16,17 +16,17 @@ let
       conditionalHomeRowMods =
         if pkgs.stdenv.hostPlatform.isDarwin then
           ''
-            d (tap-hold $tap-time $hold-time d lalt)
-            f (tap-hold $tap-time $hold-time f lmet)
-            k (tap-hold $tap-time $hold-time k lalt)
-            j (tap-hold $tap-time $hold-time j lmet)
+            d (tap-hold 0 $hold-time d lalt)
+            f (tap-hold 0 $hold-time f lmet)
+            k (tap-hold 0 $hold-time k lalt)
+            j (tap-hold 0 $hold-time j lmet)
           ''
         else if pkgs.stdenv.hostPlatform.isLinux then
           ''
-            d (tap-hold $tap-time $hold-time d lmet)
-            f (tap-hold $tap-time $hold-time f lalt)
-            k (tap-hold $tap-time $hold-time k lmet)
-            j (tap-hold $tap-time $hold-time j lalt)
+            d (tap-hold 0 $hold-time d lmet)
+            f (tap-hold 0 $hold-time f lalt)
+            k (tap-hold 0 $hold-time k lmet)
+            j (tap-hold 0 $hold-time j lalt)
           ''
         else
           "";

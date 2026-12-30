@@ -25,9 +25,10 @@
 
   ;; Home-row modifiers and sublayer access.
   a  (tap-hold $tap-time $hold-time a @lwh_tmux)
-  s (tap-hold $tap-time $hold-time s lctl)
+  ;; Zero disables tap-repeat so a hold can modify immediately after a tap.
+  s (tap-hold 0 $hold-time s lctl)
   @conditional_home_row_mods@
-  l (tap-hold $tap-time $hold-time l lctl)
+  l (tap-hold 0 $hold-time l lctl)
 
   ;; Switch applications.
   @conditional_lmet_tab@
