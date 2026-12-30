@@ -55,7 +55,6 @@ in
       {
         users.users.${username} = {
           extraGroups = [
-            "incus-admin"
             "input"
             "uinput"
             "kvm" # Docker Sandboxes microVMs

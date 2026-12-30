@@ -10,7 +10,6 @@
     let
       acerusConfig = self.nixosConfigurations.acerus.config;
       acerusInstallerConfig = self.nixosConfigurations.acerus-installer.config;
-      groupsFor = config: config.users.users.seraphynee.extraGroups;
       persistentDirectoriesFor =
         config: map (directory: directory.directory) config.environment.persistence."/persist".directories;
       diskFor = host: self.nixosConfigurations.${host}.config.disko.devices.disk.btrfs.device;
@@ -46,8 +45,6 @@
         assert acerusInstallerConfig.virtualisation.incus.enable;
         assert acerusConfig.networking.nftables.enable;
         assert acerusInstallerConfig.networking.nftables.enable;
-        assert lib.elem "incus-admin" (groupsFor acerusConfig);
-        assert lib.elem "incus-admin" (groupsFor acerusInstallerConfig);
         pkgs.runCommand "acerus-incus-enabled" { } ''
           touch "$out"
         '';
