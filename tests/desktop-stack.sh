@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${DOTNIX_ROOT:?set DOTNIX_ROOT to the repository root}"
+: "${MANGO_CONFIG_DIR:?set MANGO_CONFIG_DIR to the assembled Mango config directory}"
 : "${MANGO_BIN:?set MANGO_BIN to the Mango executable}"
 : "${NOCTALIA_BIN:?set NOCTALIA_BIN to the Noctalia executable}"
 : "${NOCTALIA_CONFIG:?set NOCTALIA_CONFIG to the generated Noctalia config}"
 : "${NOCTALIA_PLUGIN_SOURCE:?set NOCTALIA_PLUGIN_SOURCE to the pinned plugin directory}"
 : "${MANGO_SESSION_ENABLED:?set MANGO_SESSION_ENABLED to true or false}"
 
-mango_config_dir="${DOTNIX_ROOT}/dots/config/mango"
+mango_config_dir="${MANGO_CONFIG_DIR}"
 if ! validation_output="$(cd "${mango_config_dir}" && "${MANGO_BIN}" -c config.conf -p 2>&1)"; then
   printf '%s\n' "${validation_output}" >&2
   exit 1
