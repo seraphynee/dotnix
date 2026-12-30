@@ -14,6 +14,9 @@ assert_contains() {
 }
 
 original_path=$PATH
+age-keygen -o "$test_root/machine.age" 2>/dev/null
+BOOTSTRAP_RECIPIENT=$(age-keygen -y "$test_root/machine.age")
+export BOOTSTRAP_RECIPIENT
 ssh-keygen -q -t ed25519 -N "" -f "$test_root/host"
 read -r _ fingerprint _ < <(ssh-keygen -E sha256 -lf "$test_root/host.pub")
 read -r _ blob _ <"$test_root/host.pub"
@@ -30,7 +33,7 @@ new_case() {
   export PATH=$stub_dir:$original_path
   export TMPDIR=$tmp_dir
   age_file=$case_dir/keys.txt
-  printf 'AGE-SECRET-KEY-1TESTFIXTURE\n' >"$age_file"
+  cp "$test_root/machine.age" "$age_file"
   chmod 600 "$age_file"
   ssh_key=$case_dir/id_ed25519
   printf 'SSH-PRIVATE-KEY-TEST-FIXTURE\n' >"$ssh_key"
@@ -65,8 +68,8 @@ assert_status() {
 }
 
 assert_sops_call() {
-  local log=$1 age_file=$2 encrypted_file=$3
-  assert_contains "$log" "$age_file|decrypt --output /dev/null $encrypted_file"
+  local log=$1 encrypted_file=$2
+  assert_contains "$log" "/machine.age|decrypt --output /dev/null $encrypted_file"
 }
 
 assert_no_destructive_calls() {
@@ -119,6 +122,8 @@ write_common_stubs() {
     'if [[ $* == *acerus-installer.config.sops* && -n ${BOOTSTRAP_SOPS_FILES_OVERRIDE:-} ]]; then printf "%s\\n" "$BOOTSTRAP_SOPS_FILES_OVERRIDE"; exit 0; fi' \
     'case "$BOOTSTRAP_NIX_MODE:$*" in' \
     '  missing-host:*) exit 1 ;;' \
+    '  wrong-key:*bootstrapRecipients.acerus*) echo age1other ;;' \
+    '  *:*bootstrapRecipients.acerus*) echo "$BOOTSTRAP_RECIPIENT" ;;' \
     '  raw-disk:*disko.devices.disk*) printf "%s\\n" '"'"'{"btrfs":{"device":"/dev/nvme0n1"}}'"'"' ;;' \
     '  two-disks:*disko.devices.disk*) printf "%s\\n" '"'"'{"btrfs":{"device":"/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b47e55428"},"extra":{"device":"/dev/disk/by-id/extra"}}'"'"' ;;' \
     '  *:*) case "$*" in' \
@@ -128,7 +133,10 @@ write_common_stubs() {
     '    *) exit 1 ;;' \
     '  esac ;;' \
     'esac'
+  # The installer clears the environment so SOPS cannot find other keys.
   write_stub sops \
+    "BOOTSTRAP_TEST_LOG=$log_dir" \
+    "BOOTSTRAP_SOPS_MODE=${BOOTSTRAP_SOPS_MODE:-success}" \
     'printf "%s|%s\\n" "${SOPS_AGE_KEY_FILE-UNSET}" "$*" >>"$BOOTSTRAP_TEST_LOG/sops"' \
     'if [[ ${BOOTSTRAP_SOPS_MODE:-success} == fail ]]; then' \
     '  printf "%s\\n" AGE-SECRET-KEY-1TESTFIXTURE' \
@@ -201,6 +209,21 @@ assert_contains "$output" 'fingerprint mismatch'
 assert_no_destructive_calls 'wrong fingerprint'
 assert_tmp_clean
 
+new_case
+export BOOTSTRAP_NIX_MODE=wrong-key
+write_common_stubs
+run_capture --host acerus --target root@192.0.2.10 --age-identity "$age_file"
+assert_status 1
+assert_contains "$output" 'does not match'
+[[ ! -e $log_dir/sops && ! -e $log_dir/ssh ]] || fail 'tried wrong machine identity'
+assert_tmp_clean
+export BOOTSTRAP_NIX_MODE=success
+echo AGE-SECRET-KEY-1SECOND >>"$age_file"
+run_capture --host acerus --target root@192.0.2.10 --age-identity "$age_file"
+assert_status 1
+assert_contains "$output" 'exactly one machine key'
+assert_no_install_or_secret_leak 'multiple keys'
+
 help_output=$(bash "$script" --help)
 for expected in '--host HOST' '--target USER@ADDRESS' '--age-identity PATH' \
   '--ssh-auth password|key|bootstrap-key' '--ssh-key PATH' \
@@ -221,8 +244,8 @@ assert_status 0
 acerus_nix_log=$(<"$log_dir/nix")
 assert_contains "$acerus_nix_log" "$repo_root#nixosConfigurations.acerus-installer.config.nixpkgs.hostPlatform.system"
 sops_log=$(<"$log_dir/sops")
-assert_sops_call "$sops_log" "$age_file" /nix/store/test-acerus-default-secrets.yaml
-assert_sops_call "$sops_log" "$age_file" /nix/store/test-shared-secrets.yaml
+assert_sops_call "$sops_log" /nix/store/test-acerus-default-secrets.yaml
+assert_sops_call "$sops_log" /nix/store/test-shared-secrets.yaml
 [[ $(wc -l <"$log_dir/sops") == 2 ]] || fail 'SOPS did not verify exactly two effective files'
 [[ $(grep -cF "/nix/store/test-acerus-default-secrets.yaml" "$log_dir/sops") == 1 ]] ||
   fail 'default SOPS file was not decrypted exactly once'

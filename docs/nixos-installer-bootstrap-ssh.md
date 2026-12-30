@@ -76,9 +76,11 @@ changes, stop and verify the console again.
 
 Run the workflow from the repository checkout. The source machine needs the
 flake-native `nix` command, `just`, `jq`, `sops`, `gum`, and the packaged
-`nixos-anywhere` input. The age identity defaults to
-`$HOME/.local/share/ages/keys.txt`; pass `--age-identity PATH` when it is
-stored elsewhere. The file is read locally and is never printed.
+`nixos-anywhere` input. Complete the [SOPS migration](sops-migration.md)
+before using this workflow. Set `machine_key` to the path of the selected
+machine's single native age identity. Bootstrap requires its public key in
+`secrets/machines.json` and checks decryption in an isolated environment.
+Keep the Home Manager key separate and provision it independently after boot.
 
 For key-based modes, keep the private key and its public companion together,
 for example:
@@ -108,7 +110,7 @@ Acerus without changing the target:
 ```bash
 just bootstrap-preflight acerus root@192.0.2.10 \
   --host-fingerprint "$fingerprint" \
-  --age-identity "$HOME/.local/share/ages/keys.txt" \
+  --age-identity "$machine_key" \
   --ssh-auth password
 ```
 
@@ -117,7 +119,7 @@ Esquire uses the same workflow and its own installer profile and disk identity:
 ```bash
 just bootstrap-preflight esquire root@192.0.2.11 \
   --host-fingerprint "$fingerprint" \
-  --age-identity "$HOME/.local/share/ages/keys.txt" \
+  --age-identity "$machine_key" \
   --ssh-auth password
 ```
 
@@ -135,6 +137,7 @@ temporary root password but no authorized key yet:
 ```bash
 just bootstrap-preflight acerus root@192.0.2.10 \
   --host-fingerprint "$fingerprint" \
+  --age-identity "$machine_key" \
   --ssh-auth password
 ```
 
@@ -150,12 +153,13 @@ uses a password or copies a key:
 ```bash
 just bootstrap-preflight esquire root@192.0.2.11 \
   --host-fingerprint "$fingerprint" \
+  --age-identity "$machine_key" \
   --ssh-auth key --ssh-key "$HOME/.ssh_keys/id_ed25519"
 
 just bootstrap esquire root@192.0.2.11 \
   --host-fingerprint "$fingerprint" \
+  --age-identity "$machine_key" \
   --ssh-auth key --ssh-key "$HOME/.ssh_keys/id_ed25519" \
-  --age-identity "$HOME/.local/share/ages/keys.txt" \
   --build-on auto
 ```
 
@@ -169,6 +173,7 @@ password but does not yet contain the desired public key:
 ```bash
 just bootstrap-preflight acerus root@192.0.2.10 \
   --host-fingerprint "$fingerprint" \
+  --age-identity "$machine_key" \
   --ssh-auth bootstrap-key --ssh-key "$HOME/.ssh_keys/id_ed25519"
 ```
 
@@ -186,8 +191,8 @@ inventory. For example:
 ```bash
 just bootstrap acerus root@192.0.2.10 \
   --host-fingerprint "$fingerprint" \
+  --age-identity "$machine_key" \
   --ssh-auth bootstrap-key --ssh-key "$HOME/.ssh_keys/id_ed25519" \
-  --age-identity "$HOME/.local/share/ages/keys.txt" \
   --build-on auto
 ```
 
@@ -196,8 +201,8 @@ The equivalent Esquire installation uses `esquire` and its target address:
 ```bash
 just bootstrap esquire root@192.0.2.11 \
   --host-fingerprint "$fingerprint" \
+  --age-identity "$machine_key" \
   --ssh-auth key --ssh-key "$HOME/.ssh_keys/id_ed25519" \
-  --age-identity "$HOME/.local/share/ages/keys.txt" \
   --build-on auto
 ```
 
