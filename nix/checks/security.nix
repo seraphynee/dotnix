@@ -56,6 +56,9 @@
         assert !ssh.settings.PasswordAuthentication && !ssh.settings.KbdInteractiveAuthentication;
         assert ssh.settings.PermitRootLogin == "no" && ssh.settings.AllowAgentForwarding == "no";
         assert firewall.enable && !permitsSsh firewall;
+        assert config.services.tailscale.enable && config.services.tailscale.useRoutingFeatures == "client";
+        assert !(lib.elem tailnet firewall.trustedInterfaces);
+        assert lib.elem config.services.tailscale.port firewall.allowedUDPPorts;
         assert permitsSsh firewall.interfaces.${tailnet};
         assert lib.all (name: name == tailnet || !(permitsSsh firewall.interfaces.${name})) (
           lib.attrNames firewall.interfaces
