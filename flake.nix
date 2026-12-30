@@ -49,10 +49,16 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs-lib";
     };
-    handy.url = "github:cjpais/Handy/v0.9.6";
+    handy = {
+      url = "github:cjpais/Handy/v0.9.6";
+      inputs.bun2nix.inputs.systems.follows = "systems-linux";
+    };
     herdr = {
       url = "github:ogulcancelik/herdr";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        rust-overlay.follows = "worktrunk/rust-overlay";
+      };
     };
     herdr-automatic-rename = {
       url = "github:qu8n/herdr-automatic-rename";

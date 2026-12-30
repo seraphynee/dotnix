@@ -1,7 +1,10 @@
 {
   flake-file.inputs = {
     # Dedicated module and newer package than nixpkgs.
-    handy.url = "github:cjpais/Handy/v0.9.6";
+    handy = {
+      url = "github:cjpais/Handy/v0.9.6";
+      inputs.bun2nix.inputs.systems.follows = "systems-linux";
+    };
 
     # Dedicated module and unavailable package in nixpkgs.
     zen-browser = {
