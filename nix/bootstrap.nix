@@ -1,5 +1,11 @@
 { paths, lib, ... }:
 {
+  flake.bootstrapRecipients =
+    let
+      manifest = paths.secrets + "/machines.json";
+    in
+    if builtins.pathExists manifest then lib.importJSON manifest else { };
+
   perSystem =
     { inputs', pkgs, ... }:
     # Keep stale generated flakes evaluable until flake-file regenerates the
@@ -27,6 +33,7 @@
           bootstrap = pkgs.writeShellApplication {
             name = "bootstrap";
             runtimeInputs = [
+              pkgs.age
               pkgs.coreutils
               pkgs.gum
               pkgs.jq
@@ -49,6 +56,7 @@
               {
                 nativeBuildInputs = [
                   pkgs.bash
+                  pkgs.age
                   pkgs.coreutils
                   pkgs.gnugrep
                   pkgs.openssh

@@ -17,6 +17,10 @@ let
   # `sops-nix` activation runs as root; use absolute path, not `~`.
   # This file can contain AGE secret keys and/or AGE-PLUGIN-YUBIKEY identities.
   sharedSopsFile = paths.secrets + "/shared/secrets.yaml";
+  # Switch all system consumers together only after the verified migration.
+  migrated = builtins.pathExists (paths.secrets + "/machines.json");
+  systemSopsFile =
+    host: fallback: if migrated then paths.secrets + "/${host}/system.yaml" else fallback;
   hostSopsFile = {
     esquire = paths.secrets + "/esquire/secrets.yaml";
     mbp = paths.secrets + "/mbp/secrets.yaml";
@@ -79,7 +83,7 @@ let
       extraPackages ? [ ],
       extraConfig ? { },
       age ? {
-        sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+        sshKeyPaths = lib.optional (!migrated) "/etc/ssh/ssh_host_ed25519_key";
         keyFile = "/var/lib/sops-nix/keys.txt";
         generateKey = false;
       },
@@ -138,5 +142,6 @@ in
     mkDarwinSops
     sharedSopsFile
     hostSopsFile
+    systemSopsFile
     ;
 }

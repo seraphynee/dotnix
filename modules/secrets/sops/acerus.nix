@@ -11,6 +11,7 @@ let
     mkHomeManagerSops
     mkNixosSops
     sharedSopsFile
+    systemSopsFile
     hostSopsFile
     ;
 in
@@ -28,7 +29,7 @@ in
       };
 
       nixos = mkNixosSops {
-        defaultSopsFile = hostSopsFile.acerus;
+        defaultSopsFile = systemSopsFile "acerus" hostSopsFile.acerus;
         secrets = {
           "keys/ssh/github/auth/ghspy-pub" = {
             name = "ghspy-auth.pub";
@@ -37,18 +38,18 @@ in
             mode = "0600";
           };
           "passwords/${constants.user.seraphynee.username}" = {
-            sopsFile = sharedSopsFile;
+            sopsFile = systemSopsFile "acerus" sharedSopsFile;
             neededForUsers = true;
           };
           "passwords/${constants.user.micha.username}" = {
-            sopsFile = sharedSopsFile;
+            sopsFile = systemSopsFile "acerus" sharedSopsFile;
             neededForUsers = true;
           };
           "keys/ssh/workstation/users/${constants.user.seraphynee.username}" = {
-            sopsFile = sharedSopsFile;
+            sopsFile = systemSopsFile "acerus" sharedSopsFile;
           };
           "keys/ssh/workstation/users/${constants.user.micha.username}" = {
-            sopsFile = sharedSopsFile;
+            sopsFile = systemSopsFile "acerus" sharedSopsFile;
           };
         };
       };

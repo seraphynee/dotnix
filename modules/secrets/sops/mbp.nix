@@ -12,6 +12,7 @@ let
     mkNixosSops
     mkDarwinSops
     sharedSopsFile
+    systemSopsFile
     hostSopsFile
     ;
 in
@@ -32,7 +33,7 @@ in
         defaultSopsFile = hostSopsFile.mbp;
         secrets = {
           "keys/ssh/workstation/users/${constants.user.chianyung.username}" = {
-            sopsFile = sharedSopsFile;
+            sopsFile = systemSopsFile "mbp" sharedSopsFile;
           };
         };
       };
@@ -61,7 +62,7 @@ in
             };
 
             "passwords/${constants.user.chianyung.username}" = {
-              sopsFile = sharedSopsFile;
+              sopsFile = systemSopsFile "mbp" sharedSopsFile;
               neededForUsers = true;
             };
           };

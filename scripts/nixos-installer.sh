@@ -11,7 +11,7 @@ Options:
   --host HOST                         Physical host name (required).
   --target USER@ADDRESS               SSH destination (required).
   --host-fingerprint SHA256:...       Live installer Ed25519 fingerprint from its console (required).
-  --age-identity PATH                 Age identity file (default: $HOME/.local/share/ages/keys.txt).
+  --age-identity PATH                 Single machine age identity file (required).
   --ssh-auth password|key|bootstrap-key
                                       SSH authentication mode (default: password).
   --ssh-key PATH                      Private SSH key for key or bootstrap-key authentication (default: unset).
@@ -25,16 +25,16 @@ where <host> is the physical host name and <disk> is its configured
 /dev/disk/by-id/... device path.
 
 Examples:
-  nix run .#bootstrap -- --host acerus --target root@192.168.1.20 --host-fingerprint "$fingerprint"
-  just bootstrap acerus root@192.168.1.20 --host-fingerprint "$fingerprint"
-  just bootstrap-preflight acerus root@192.168.1.20 --host-fingerprint "$fingerprint"
+  nix run .#bootstrap -- --host acerus --target root@192.168.1.20 --host-fingerprint "$fingerprint" --age-identity "$machine_key"
+  just bootstrap acerus root@192.168.1.20 --host-fingerprint "$fingerprint" --age-identity "$machine_key"
+  just bootstrap-preflight acerus root@192.168.1.20 --host-fingerprint "$fingerprint" --age-identity "$machine_key"
 EOF
 }
 
 host=
 target=
 host_fingerprint=
-age_identity=${HOME:+$HOME/.local/share/ages/keys.txt}
+age_identity=
 ssh_auth=password
 ssh_key=
 build_on=auto
@@ -118,6 +118,22 @@ resolve_configuration() {
 
 validate_sops() {
   [[ -r $age_identity ]] || die secrets "age identity is not readable: $age_identity; check --age-identity and its permissions."
+  local expected recipient line
+  expected=$(nix eval --raw "$BOOTSTRAP_FLAKE_SOURCE#bootstrapRecipients.$physical_host" 2>/dev/null) ||
+    die secrets 'no machine recipient. Complete docs/sops-migration.md before bootstrapping.'
+  # Snapshot just one native identity. Never stage an entire keyring or re-read
+  # the source after preflight, even if it changes during confirmation.
+  machine_key=$staging_root/machine.age
+  while IFS= read -r line || [[ -n $line ]]; do
+    [[ -z $line || $line == "#"* ]] && continue
+    [[ $line =~ ^AGE-SECRET-KEY-(PQ-)?1[A-Z0-9]+$ && ! -e $machine_key ]] ||
+      die secrets '--age-identity must contain exactly one machine key.'
+    printf '%s\n' "$line" >"$machine_key"
+  done <"$age_identity"
+  recipient=$(age-keygen -y "$machine_key" 2>/dev/null) ||
+    die secrets 'invalid machine age identity.'
+  [[ -n $expected && $recipient == "$expected" ]] ||
+    die secrets 'age identity does not match the selected machine recipient.'
   local attr="$BOOTSTRAP_FLAKE_SOURCE#nixosConfigurations.$installer_host.config.sops"
   local files_json sops_files_json encrypted_file
   files_json=$(nix eval --json "$attr" --apply \
@@ -128,7 +144,7 @@ validate_sops() {
   mapfile -t sops_files < <(jq -er '.[]' <<<"$sops_files_json")
   ((${#sops_files[@]} > 0)) || die secrets "$installer_host has no required SOPS files; set defaultSopsFile or a per-secret sopsFile and rerun preflight."
   for encrypted_file in "${sops_files[@]}"; do
-    SOPS_AGE_KEY_FILE=$age_identity sops decrypt --output /dev/null "$encrypted_file" >/dev/null 2>&1 ||
+    env -i PATH="$PATH" HOME="$staging_root" SOPS_AGE_KEY_FILE="$machine_key" sops decrypt --output /dev/null "$encrypted_file" >/dev/null 2>&1 ||
       die secrets "cannot decrypt required SOPS file '$encrypted_file'; verify the age identity and SOPS recipients, then rerun preflight."
     printf 'SOPS               : OK (%s)\n' "$encrypted_file"
   done
@@ -274,9 +290,9 @@ prepare_staging() {
 stage_age_identity() {
   install -d -m 0700 "$staging_root/files/var/lib/sops-nix" "$staging_root/files/persist/var/lib/sops-nix" >/dev/null 2>&1 ||
     die staging 'could not create SOPS staging directories; check writable temporary storage and retry.'
-  install -m 0600 "$age_identity" "$staging_root/files/var/lib/sops-nix/keys.txt" >/dev/null 2>&1 ||
+  install -m 0600 "$machine_key" "$staging_root/files/var/lib/sops-nix/keys.txt" >/dev/null 2>&1 ||
     die staging 'could not stage the SOPS age identity at /var/lib/sops-nix/keys.txt; check --age-identity and temporary storage.'
-  install -m 0600 "$age_identity" "$staging_root/files/persist/var/lib/sops-nix/keys.txt" >/dev/null 2>&1 ||
+  install -m 0600 "$machine_key" "$staging_root/files/persist/var/lib/sops-nix/keys.txt" >/dev/null 2>&1 ||
     die staging 'could not stage the SOPS age identity at /persist/var/lib/sops-nix/keys.txt; check --age-identity and temporary storage.'
 }
 
@@ -310,8 +326,8 @@ print_summary() {
 
 validate_arguments
 resolve_configuration
-validate_sops
 prepare_staging
+validate_sops
 pin_host_key
 configure_ssh
 inspect_remote_disk
