@@ -19,6 +19,14 @@
             && lib.intersectLists (lib.attrNames users) (config.users.groups.${group}.members or [ ]) == [ ];
         in
         assert excludedGroup "incus-admin";
+        assert excludedGroup "input" && excludedGroup "uinput";
+        assert lib.all
+          (group: lib.elem group config.systemd.services.kanata-default.serviceConfig.SupplementaryGroups)
+          [
+            "input"
+            "uinput"
+          ];
+        assert config.services.espanso.enable && config.security.wrappers ? espanso;
         assert lib.unique config.nix.settings.trusted-users == [ "root" ];
         true;
     in

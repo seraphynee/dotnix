@@ -18,10 +18,6 @@ in
       { config, ... }:
       {
         users.users.${username} = {
-          extraGroups = [
-            "uinput"
-          ];
-
           hashedPasswordFile = config.sops.secrets."passwords/${username}".path;
           openssh.authorizedKeys.keys = [
             "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDRu2lSAzPbNC4T1ztmHLNPw81tqyoVTCBg1+uv3PGG5"
