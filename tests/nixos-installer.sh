@@ -14,6 +14,11 @@ assert_contains() {
 }
 
 original_path=$PATH
+ssh-keygen -q -t ed25519 -N "" -f "$test_root/host"
+read -r _ fingerprint _ < <(ssh-keygen -E sha256 -lf "$test_root/host.pub")
+read -r _ blob _ <"$test_root/host.pub"
+export BOOTSTRAP_HOST_KEY="192.0.2.10 ssh-ed25519 $blob"
+
 
 new_case() {
   case_dir=$test_root/case-$RANDOM
@@ -50,7 +55,7 @@ write_stub() {
 
 run_capture() {
   set +e
-  output=$(BOOTSTRAP_FLAKE_SOURCE="$repo_root" bash "$script" "$@" 2>&1)
+  output=$(BOOTSTRAP_FLAKE_SOURCE="$repo_root" bash "$script" --host-fingerprint "$fingerprint" "$@" 2>&1)
   status=$?
   set -e
 }
@@ -129,6 +134,7 @@ write_common_stubs() {
     '  printf "%s\\n" AGE-SECRET-KEY-1TESTFIXTURE' \
     '  exit 1' \
     'fi'
+  write_stub ssh-keyscan 'echo "$BOOTSTRAP_HOST_KEY"'
   write_stub ssh \
     'printf "%s\\n" ssh >>"$BOOTSTRAP_TEST_LOG/events"' \
     'printf "%s\\n" "$*" >>"$BOOTSTRAP_TEST_LOG/ssh"' \
@@ -160,7 +166,7 @@ write_common_stubs() {
     'touch "$BOOTSTRAP_TEST_LOG/ssh-copy-id"' \
     'printf "%s\n" ssh-copy-id >>"$BOOTSTRAP_TEST_LOG/events"' \
     'printf "%s\n" "$*" >"$BOOTSTRAP_TEST_LOG/ssh-copy-id-args"'
-  write_stub nixos-anywhere \
+  write_stub nixos-anywhere-pinned \
     'touch "$BOOTSTRAP_TEST_LOG/nixos-anywhere"' \
     'printf "%s\n" nixos-anywhere >>"$BOOTSTRAP_TEST_LOG/events"' \
     'printf "%s\n" "$@" >"$BOOTSTRAP_TEST_LOG/nixos-anywhere-args"' \
@@ -183,6 +189,17 @@ write_common_stubs() {
     'fi' \
     'exit "${BOOTSTRAP_NIXOS_ANYWHERE_STATUS:-0}"'
 }
+
+new_case
+export BOOTSTRAP_NIX_MODE=success
+write_common_stubs
+run_capture --host acerus --target root@192.0.2.10 --age-identity "$age_file" \
+  --host-fingerprint SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+assert_status 1
+assert_contains "$output" 'fingerprint mismatch'
+[[ ! -e $log_dir/ssh ]] || fail 'login attempted with wrong host key'
+assert_no_destructive_calls 'wrong fingerprint'
+assert_tmp_clean
 
 help_output=$(bash "$script" --help)
 for expected in '--host HOST' '--target USER@ADDRESS' '--age-identity PATH' \
@@ -524,6 +541,14 @@ assert_contains "${bootstrap_ssh_calls[0]}" 'PubkeyAuthentication=no'
 assert_contains "${bootstrap_ssh_calls[1]}" 'PreferredAuthentications=publickey'
 assert_contains "${bootstrap_ssh_calls[1]}" "-i $ssh_key"
 bootstrap_anywhere_args=$(<"$log_dir/nixos-anywhere-args")
+pin="UserKnownHostsFile=$(dirname "$(<"$log_dir/staging-root")")/known_hosts"
+for args in "$bootstrap_copy_args" "${bootstrap_ssh_calls[@]}" "$bootstrap_anywhere_args"; do
+  assert_contains "$args" "$pin"
+  assert_contains "$args" 'GlobalKnownHostsFile=/dev/null'
+  assert_contains "$args" 'HostKeyAlias=dotnix-installer'
+done
+assert_contains "$bootstrap_copy_args" 'StrictHostKeyChecking=yes'
+assert_contains "${bootstrap_ssh_calls[0]}" 'StrictHostKeyChecking=yes'
 assert_contains "$bootstrap_anywhere_args" "IdentityFile=$ssh_key"
 assert_contains "$bootstrap_anywhere_args" 'PasswordAuthentication=no'
 assert_tmp_clean

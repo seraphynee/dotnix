@@ -138,13 +138,16 @@ than consolidated by the repository-curation refactor.
 
 The physical-machine SSH workflow is documented in
 [`docs/nixos-installer-bootstrap-ssh.md`](docs/nixos-installer-bootstrap-ssh.md).
+Set `fingerprint` from the live installer console as described there.
 Run a read-only check first, then run the install recipe only after reviewing
 the stable `/dev/disk/by-id/` target and its `ERASE` confirmation:
 
 ```bash
 just bootstrap-preflight acerus root@TARGET \
+  --host-fingerprint "$fingerprint" \
   --age-identity "$HOME/.local/share/ages/keys.txt"
 just bootstrap acerus root@TARGET \
+  --host-fingerprint "$fingerprint" \
   --age-identity "$HOME/.local/share/ages/keys.txt"
 ```
 

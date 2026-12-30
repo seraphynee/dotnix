@@ -60,6 +60,18 @@ The password is used only by password authentication and by the
 mode, keep the authorized key and its private-key file available instead. Keep
 the live installer's root SSH access available until preflight has completed.
 
+Read the Ed25519 fingerprint on the **physical console** after starting sshd.
+
+```bash
+ssh-keygen -E sha256 -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+On the source machine set `fingerprint` to the full `SHA256:…` field from
+that console. Repeat after every live reboot. The script checks the scanned
+key before login and pins it for inspection, key setup and installation.
+Use the flake app or Just recipes to get the patched installer. If the key
+changes, stop and verify the console again.
+
 ## Source Machine Inputs
 
 Run the workflow from the repository checkout. The source machine needs the
@@ -95,6 +107,7 @@ Acerus without changing the target:
 
 ```bash
 just bootstrap-preflight acerus root@192.0.2.10 \
+  --host-fingerprint "$fingerprint" \
   --age-identity "$HOME/.local/share/ages/keys.txt" \
   --ssh-auth password
 ```
@@ -103,6 +116,7 @@ Esquire uses the same workflow and its own installer profile and disk identity:
 
 ```bash
 just bootstrap-preflight esquire root@192.0.2.11 \
+  --host-fingerprint "$fingerprint" \
   --age-identity "$HOME/.local/share/ages/keys.txt" \
   --ssh-auth password
 ```
@@ -120,6 +134,7 @@ temporary root password but no authorized key yet:
 
 ```bash
 just bootstrap-preflight acerus root@192.0.2.10 \
+  --host-fingerprint "$fingerprint" \
   --ssh-auth password
 ```
 
@@ -134,9 +149,11 @@ uses a password or copies a key:
 
 ```bash
 just bootstrap-preflight esquire root@192.0.2.11 \
+  --host-fingerprint "$fingerprint" \
   --ssh-auth key --ssh-key "$HOME/.ssh_keys/id_ed25519"
 
 just bootstrap esquire root@192.0.2.11 \
+  --host-fingerprint "$fingerprint" \
   --ssh-auth key --ssh-key "$HOME/.ssh_keys/id_ed25519" \
   --age-identity "$HOME/.local/share/ages/keys.txt" \
   --build-on auto
@@ -151,6 +168,7 @@ password but does not yet contain the desired public key:
 
 ```bash
 just bootstrap-preflight acerus root@192.0.2.10 \
+  --host-fingerprint "$fingerprint" \
   --ssh-auth bootstrap-key --ssh-key "$HOME/.ssh_keys/id_ed25519"
 ```
 
@@ -167,6 +185,7 @@ inventory. For example:
 
 ```bash
 just bootstrap acerus root@192.0.2.10 \
+  --host-fingerprint "$fingerprint" \
   --ssh-auth bootstrap-key --ssh-key "$HOME/.ssh_keys/id_ed25519" \
   --age-identity "$HOME/.local/share/ages/keys.txt" \
   --build-on auto
@@ -176,6 +195,7 @@ The equivalent Esquire installation uses `esquire` and its target address:
 
 ```bash
 just bootstrap esquire root@192.0.2.11 \
+  --host-fingerprint "$fingerprint" \
   --ssh-auth key --ssh-key "$HOME/.ssh_keys/id_ed25519" \
   --age-identity "$HOME/.local/share/ages/keys.txt" \
   --build-on auto

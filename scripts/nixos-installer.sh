@@ -10,6 +10,7 @@ Run the pinned nixos-anywhere bootstrap workflow for a physical NixOS host.
 Options:
   --host HOST                         Physical host name (required).
   --target USER@ADDRESS               SSH destination (required).
+  --host-fingerprint SHA256:...       Live installer Ed25519 fingerprint from its console (required).
   --age-identity PATH                 Age identity file (default: $HOME/.local/share/ages/keys.txt).
   --ssh-auth password|key|bootstrap-key
                                       SSH authentication mode (default: password).
@@ -24,14 +25,15 @@ where <host> is the physical host name and <disk> is its configured
 /dev/disk/by-id/... device path.
 
 Examples:
-  nix run .#bootstrap -- --host acerus --target root@192.168.1.20
-  just bootstrap acerus root@192.168.1.20
-  just bootstrap-preflight acerus root@192.168.1.20
+  nix run .#bootstrap -- --host acerus --target root@192.168.1.20 --host-fingerprint "$fingerprint"
+  just bootstrap acerus root@192.168.1.20 --host-fingerprint "$fingerprint"
+  just bootstrap-preflight acerus root@192.168.1.20 --host-fingerprint "$fingerprint"
 EOF
 }
 
 host=
 target=
+host_fingerprint=
 age_identity=${HOME:+$HOME/.local/share/ages/keys.txt}
 ssh_auth=password
 ssh_key=
@@ -42,12 +44,13 @@ nixos_anywhere_ssh_options=()
 
 while (($#)); do
   case $1 in
-    --host|--target|--age-identity|--ssh-auth|--ssh-key|--build-on)
+    --host|--target|--host-fingerprint|--age-identity|--ssh-auth|--ssh-key|--build-on)
       (($# >= 2)) || { printf 'Error [arguments]: %s requires a value; run --help for usage.\n' "$1" >&2; exit 2; }
       option=$1; value=$2; shift 2
       case $option in
         --host) host=$value ;;
         --target) target=$value ;;
+        --host-fingerprint) host_fingerprint=$value ;;
         --age-identity) age_identity=$value ;;
         --ssh-auth) ssh_auth=$value ;;
         --ssh-key) ssh_key=$value ;;
@@ -73,7 +76,9 @@ validate_arguments() {
   [[ -n $host ]] || die arguments '--host is required; provide a physical host name.'
   [[ -n $target ]] || die arguments '--target is required; provide USER@ADDRESS.'
   [[ $host =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || die arguments "invalid host '$host'; use one host attribute name with letters, digits, '_' or '-'."
-  [[ $target =~ ^[^@[:space:]-][^@[:space:]]*@[^@[:space:]]+$ ]] || die arguments "invalid target '$target'; use USER@ADDRESS with exactly one @, no whitespace, and no leading dash."
+  [[ $target =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*@[a-zA-Z0-9:][a-zA-Z0-9.:-]*$ ]] || die arguments "invalid target '$target'; use USER@ADDRESS."
+  [[ $host_fingerprint =~ ^SHA256:[A-Za-z0-9+/]{43}$ ]] ||
+    die arguments '--host-fingerprint requires the SHA256 fingerprint from the live installer console.'
   case $ssh_auth in
     password|key|bootstrap-key) ;;
     *) die arguments "invalid SSH authentication mode '$ssh_auth'; choose password, key, or bootstrap-key." ;;
@@ -129,9 +134,30 @@ validate_sops() {
   done
 }
 
+pin_host_key() {
+  local scan key actual
+  scan=$(ssh-keyscan -T 10 -t ed25519 "${target#*@}" 2>/dev/null) ||
+    die ssh 'cannot retrieve the live installer Ed25519 key.'
+  [[ $scan =~ ^[^[:space:]]+[[:blank:]]+ssh-ed25519[[:blank:]]+([A-Za-z0-9+/=]+)$ ]] ||
+    die ssh 'expected exactly one Ed25519 host key.'
+  key="ssh-ed25519 ${BASH_REMATCH[1]}"
+  actual=$(ssh-keygen -E sha256 -lf - <<<"$key") ||
+    die ssh 'invalid installer host key.'
+  [[ $actual == *" $host_fingerprint "* ]] ||
+    die ssh 'host fingerprint mismatch. Recheck the physical console before retrying.'
+  printf 'dotnix-installer %s\n' "$key" >"$staging_root/known_hosts"
+}
+
 configure_ssh() {
-  ssh_command=(ssh -o ConnectTimeout=10)
+  local option
+  ssh_pin=(-F /dev/null -o StrictHostKeyChecking=yes)
   nixos_anywhere_ssh_options=()
+  for option in "UserKnownHostsFile=$staging_root/known_hosts" GlobalKnownHostsFile=/dev/null \
+      HostKeyAlias=dotnix-installer HostKeyAlgorithms=ssh-ed25519 UpdateHostKeys=no; do
+    ssh_pin+=(-o "$option")
+    nixos_anywhere_ssh_options+=(--ssh-option "$option")
+  done
+  ssh_command=(ssh "${ssh_pin[@]}" -o ConnectTimeout=10)
   case $ssh_auth in
     password|bootstrap-key)
       ssh_command+=(-o PreferredAuthentications=password -o PubkeyAuthentication=no)
@@ -187,7 +213,7 @@ REMOTE_SCRIPT
 
 bootstrap_ssh_key() {
   [[ $ssh_auth == bootstrap-key ]] || return 0
-  ssh-copy-id -i "$ssh_key.pub" \
+  ssh-copy-id -i "$ssh_key.pub" "${ssh_pin[@]}" \
     -o PreferredAuthentications=password \
     -o PubkeyAuthentication=no \
     "$target" >/dev/null ||
@@ -233,26 +259,32 @@ handle_signal() {
   exit "$status"
 }
 
-stage_age_identity() {
+prepare_staging() {
+  # nixos-anywhere joins SSH options with spaces for Nix store transfers.
+  [[ ${TMPDIR:-/tmp} =~ ^/[a-zA-Z0-9_./-]+$ ]] ||
+    die staging 'use a simple absolute TMPDIR without whitespace or expansions.'
   umask 077
   staging_root=$(mktemp -d "${TMPDIR:-/tmp}/nixos-bootstrap.XXXXXXXX" 2>/dev/null) ||
     die staging "could not create temporary staging under ${TMPDIR:-/tmp}; check writable temporary storage and retry."
   trap cleanup EXIT
   trap 'handle_signal 130' INT
   trap 'handle_signal 143' TERM
-  install -d -m 0700 "$staging_root/var/lib/sops-nix" "$staging_root/persist/var/lib/sops-nix" >/dev/null 2>&1 ||
+}
+
+stage_age_identity() {
+  install -d -m 0700 "$staging_root/files/var/lib/sops-nix" "$staging_root/files/persist/var/lib/sops-nix" >/dev/null 2>&1 ||
     die staging 'could not create SOPS staging directories; check writable temporary storage and retry.'
-  install -m 0600 "$age_identity" "$staging_root/var/lib/sops-nix/keys.txt" >/dev/null 2>&1 ||
+  install -m 0600 "$age_identity" "$staging_root/files/var/lib/sops-nix/keys.txt" >/dev/null 2>&1 ||
     die staging 'could not stage the SOPS age identity at /var/lib/sops-nix/keys.txt; check --age-identity and temporary storage.'
-  install -m 0600 "$age_identity" "$staging_root/persist/var/lib/sops-nix/keys.txt" >/dev/null 2>&1 ||
+  install -m 0600 "$age_identity" "$staging_root/files/persist/var/lib/sops-nix/keys.txt" >/dev/null 2>&1 ||
     die staging 'could not stage the SOPS age identity at /persist/var/lib/sops-nix/keys.txt; check --age-identity and temporary storage.'
 }
 
 run_install() {
-  if nixos-anywhere \
+  if nixos-anywhere-pinned \
     --flake "$BOOTSTRAP_FLAKE_SOURCE#$installer_host" \
     --build-on "$build_on" \
-    --extra-files "$staging_root" \
+    --extra-files "$staging_root/files" \
     "${nixos_anywhere_ssh_options[@]}" \
     "$target" >/dev/null 2>&1; then
     :
@@ -279,6 +311,8 @@ print_summary() {
 validate_arguments
 resolve_configuration
 validate_sops
+prepare_staging
+pin_host_key
 configure_ssh
 inspect_remote_disk
 print_summary
