@@ -28,7 +28,7 @@ to generated files in a user's home directory.
 | `config/git/` | active | [Git helper](../lib/shell/vcs/git.nix), `<shell/vcs>` | Shared ignore file |
 | `config/helix/` | active | [terminal editors](../modules/shell/editors.nix), `<shell/helix>` | Includes languages and theme |
 | `config/herdr/` | active | [Herdr](../modules/shell/multiplexer/herdr.nix), `<shell/herdr>` | Main config and plugin config tree; shipping plugin config does not install that plugin |
-| `config/herdr-app/` | active | [Herdr](../modules/shell/multiplexer/herdr.nix), `<shell/herdr>` | App keybindings and settings; supported `Ctrl+B` actions are translated to direct chords because the app does not read the TUI's `herdr/config.toml` |
+| `config/herdr-app/` | active | [Herdr](../modules/shell/multiplexer/herdr.nix), `<shell/herdr>` | Home Manager builds the `Ctrl+B` popup from the TUI keys. Focus history shortcuts remain TUI-only. |
 | `config/hunk/` | active | [VCS](../modules/shell/vcs.nix), `<shell/hunk>` | Native config |
 | `config/kanata/` | active | [Kanata](../modules/services/hardware/kanata.nix), `<services/kanata>` | Rendered core/chords/row plus explicit part files |
 | `config/lla/` | active | [file navigation](../modules/shell/file-navigation.nix), `<shell/lla>` | Native config |

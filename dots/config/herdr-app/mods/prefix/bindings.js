@@ -38,7 +38,6 @@ bind("split_vertical", "Split right", "pane.split", { direction: "right" });
 bind("zoom", "Zoom pane", "pane.zoom");
 bind("close_pane", "Close pane", "pane.close");
 bind("rename_pane", "Rename pane", "pane.rename");
-bind("last_pane", "Last pane", "lastPane");
 bind("resize_mode", "Resize mode", "resize");
 bind("copy_mode", "Copy mode", "copy");
 bind("new_workspace", "New workspace", "space.new");
@@ -56,8 +55,6 @@ for (const direction of ["left", "down", "up", "right"]) {
 for (const action of ["new", "open", "remove"]) {
   bind(action + "_worktree", action + " worktree", "worktree", { action });
 }
-bind("herdr-last.toggle-workspace", "Last workspace", "lastSpace");
-bind("herdr-last.toggle-tab", "Last tab", "lastTab");
 bind("cloudmanic.herdr-plus.projects", "Workspace picker", "mod.open", { name: "picker" });
 bind("youguanxinqing.herdr-flash.flash", "Terminal search", "terminal.search");
 bind("chmarax.herdr-nvim.pick-file", "File browser", "files");

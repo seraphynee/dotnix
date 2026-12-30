@@ -2,7 +2,7 @@ import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { checking, closeOverlay, nextCommand, props, run, settings, theme } from "herdr";
 import { bindings, hints, leader } from "./bindings.js";
-import { execute, history } from "./actions.js";
+import { execute } from "./actions.js";
 
 const directions = { h: "left", j: "down", k: "up", l: "right" };
 const shifted = { "4": "$", "7": "&", "\\": "|", "/": "?" };
@@ -80,9 +80,8 @@ export default class Prefix extends View {
       if (this.mode === "copy") run("terminal.select");
       return cx.notify();
     }
-    const last = history();
     if (!binding.repeat) this.close();
-    execute(binding, last);
+    execute(binding);
     if (binding.repeat) {
       this.mode = "repeat";
       const token = ++this.timer;
