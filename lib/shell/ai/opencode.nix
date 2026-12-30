@@ -20,7 +20,7 @@ let
           ];
           allow_fallbacks = false;
         };
-        settings.apiKey = "{env:OPENROUTER_API_KEY}";
+        settings.apiKey = config.sops.placeholder."llm/openrouter_apikey";
       };
     };
 in
