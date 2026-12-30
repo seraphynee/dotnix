@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   scan:
-    name: Secret scan via justfile
+    name: Secret scan via devenv
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -18,5 +18,9 @@ jobs:
           fetch-depth: 0
       - name: Install Nix
         uses: cachix/install-nix-action@v27
-      - name: Run secret scan recipe from justfile
-        run: nix shell nixpkgs#just -c just secrets-scan
+      - name: Setup devenv Cachix cache
+        uses: cachix/cachix-action@v16
+        with:
+          name: devenv
+      - name: Run secret scan via devenv
+        run: nix shell --inputs-from . devenv#default -c devenv shell -- secrets-scan

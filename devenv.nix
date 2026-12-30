@@ -4,12 +4,8 @@
 }:
 
 {
-  env.GREET = "devenv";
-
   packages = with pkgs; [
     git
-    just
-    lefthook
     nh
     gitleaks
   ];
@@ -17,19 +13,29 @@
   scripts = {
     rb = {
       exec = ''
-        if [ "$(uname -s)" = "Darwin" ]; then nh darwin switch . -H $1; else nh os switch . -H $1; fi
+        host="''${1:?Usage: rb <host> [extra-args...]}"
+        shift
+        if [ "$(uname -s)" = "Darwin" ]; then
+          nh darwin switch . -H "$host" -- --accept-flake-config "$@"
+        else
+          nh os switch . -H "$host" -- --accept-flake-config "$@"
+        fi
       '';
       description = "Rebuild and switch to a host configuration";
     };
     rbb = {
       exec = ''
-        nh os boot . -H $1
+        host="''${1:?Usage: rbb <host> [extra-args...]}"
+        shift
+        nh os boot . -H "$host" -- --accept-flake-config "$@"
       '';
       description = "Build a NixOS configuration for the next boot";
     };
     up = {
       exec = ''
-        nix flake update $1
+        target="''${1:?Usage: up <input> [inputs...]}"
+        shift
+        nix flake update "$target" "$@"
       '';
       description = "Update a selected flake input";
     };
@@ -75,22 +81,60 @@
       '';
       description = "Regenerate the generated flake";
     };
+    repl = {
+      exec = ''
+        nh os repl
+      '';
+      description = "Open an interactive NixOS REPL";
+    };
+    clean = {
+      exec = ''
+        sudo nix-collect-garbage -d
+      '';
+      description = "Delete old Nix generations and collect garbage";
+    };
+    bootstrap-preflight = {
+      exec = ''
+        host="''${1:?Usage: bootstrap-preflight <host> <target> [args...]}"
+        target="''${2:?Usage: bootstrap-preflight <host> <target> [args...]}"
+        shift 2
+        nix run .#bootstrap -- --host "$host" --target "$target" --preflight "$@"
+      '';
+      description = "Validate a physical NixOS target without changing it";
+    };
+    bootstrap = {
+      exec = ''
+        host="''${1:?Usage: bootstrap <host> <target> [args...]}"
+        target="''${2:?Usage: bootstrap <host> <target> [args...]}"
+        shift 2
+        nix run .#bootstrap -- --host "$host" --target "$target" "$@"
+      '';
+      description = "Install a physical NixOS target over SSH after preflight and confirmation";
+    };
   };
 
-  tasks."repo:install-lefthook" = {
-    exec = "just hooks-install";
-    status = ''
-      [ -f .git/hooks/pre-commit ] &&
-      [ -f .git/hooks/pre-push ] &&
-      grep -q lefthook .git/hooks/pre-commit &&
-      grep -q lefthook .git/hooks/pre-push
-    '';
-    before = [ "devenv:enterShell" ];
+  git-hooks.hooks = {
+    format-code = {
+      enable = true;
+      name = "format code";
+      entry = "nix fmt";
+      pass_filenames = false;
+      stages = [ "pre-commit" ];
+    };
+    flake-check = {
+      enable = true;
+      name = "flake check";
+      entry = "nix flake check --accept-flake-config --print-build-logs";
+      pass_filenames = false;
+      stages = [ "pre-push" ];
+    };
   };
 
   enterTest = ''
-    echo "Running tests"
+    echo "Running devenv smoke tests"
     git --version | grep --color=auto "${pkgs.git.version}"
+    for cmd in rb rbb up upp fmt-fix fmt-check flake-check secrets-scan ci-check write-flake repl clean bootstrap-preflight bootstrap; do
+      command -v "$cmd" >/dev/null
+    done
   '';
-
 }

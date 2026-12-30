@@ -1,8 +1,8 @@
 # Project Overview
-This project is a private, reproducible dotfiles setup for both workstation and server environments. It prioritizes reproducibility by declaring system packages, user packages, shell configurations, editor settings, and secrets management in a single repository. With one `just` command, a fresh machine can be bootstrapped into a fully configured working environment.
+This project is a private, reproducible dotfiles setup for both workstation and server environments. It prioritizes reproducibility by declaring system packages, user packages, shell configurations, editor settings, and secrets management in a single repository. With one `devenv` command, a fresh machine can be bootstrapped into a fully configured working environment.
 
 ## Tech Stack
-This repository is built on Nix Flakes. It uses NixOS, nix-darwin, and home-manager for system and user configuration, tied together with the `vic/den` flake framework. `den` organizes configuration into small reusable aspects using a dendritic pattern, so host and user modules can be composed from shared pieces. Shell scripts handle install-time and remote-bootstraps tasks, while `just` provides the main command interface. Secrets are managed with `sops-nix`, and the local development shell is managed by `devenv` and `direnv`. 
+This repository is built on Nix Flakes. It uses NixOS, nix-darwin, and home-manager for system and user configuration, tied together with the `vic/den` flake framework. `den` organizes configuration into small reusable aspects using a dendritic pattern, so host and user modules can be composed from shared pieces. Shell scripts handle install-time and remote-bootstraps tasks, while `devenv` provides the development shell, command scripts, and Git hooks. Secrets are managed with `sops-nix`.
 
 This repo is using a `jj` for primary version control system, so avoid `git` command as much as possible. Never interact with upstream repo, just interact with local repository.
 

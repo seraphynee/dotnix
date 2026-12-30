@@ -16,8 +16,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Install Nix
         uses: cachix/install-nix-action@v27
+      - name: Setup devenv Cachix cache
+        uses: cachix/cachix-action@v16
+        with:
+          name: devenv
       - name: Update flake.lock
-        run: nix shell --inputs-from . nixpkgs#just -c just upp
+        run: nix shell --inputs-from . devenv#default -c devenv shell -- upp
       - name: Create pull request
         uses: peter-evans/create-pull-request@v6
         with:

@@ -43,8 +43,8 @@ In short, this repo is needed so infrastructure changes are intentional, auditab
 ```
 
 `flake.nix` is generated from the flake-file declarations under `nix/`; edit
-those declarations and run `just write-flake` instead of editing `flake.nix`
-directly.
+those declarations and run `write-flake` (inside the `devenv` shell) instead of
+editing `flake.nix` directly.
 
 ## Flake Input Policy
 
@@ -110,7 +110,7 @@ that contains alternatives such as bootloaders.
   in `nix/inputs/`. Preserve input-specific `follows` and lockfile pins.
 - Put flake evaluation checks under `nix/checks/`.
 - Put reusable operational commands under `scripts/` and expose them through a
-  module, the `justfile`, or operator documentation.
+  module, `devenv.nix` scripts, or operator documentation.
 - Put secrets under `secrets/` only as encrypted SOPS payloads and declare them
   through sops-nix.
 - Put durable Superpowers designs and plans under `docs/superpowers/`. Local
@@ -129,10 +129,12 @@ Some configuration is intentionally retained without automatic deployment:
 
 ## Development Environment
 
-Devenv and Direnv provide the primary repository environment. Run `direnv
-allow` after cloning. The flake-native `nix develop` shell remains available
-as a separate fallback; the two entry points are intentionally retained rather
-than consolidated by the repository-curation refactor.
+Devenv provides the primary repository environment, commands, and Git hooks.
+Run `devenv allow` after cloning (with `devenv hook <shell>` configured) or
+enter manually with `devenv shell`. Run `devenv info` to list available scripts.
+The flake-native `nix develop` shell remains available as a separate fallback;
+the two entry points are intentionally retained rather than consolidated by the
+repository-curation refactor.
 
 ## Physical Bootstrap Workflow
 
@@ -144,10 +146,10 @@ Run a read-only check first, then run the install recipe only after reviewing
 the stable `/dev/disk/by-id/` target and its `ERASE` confirmation:
 
 ```bash
-just bootstrap-preflight acerus root@TARGET \
+bootstrap-preflight acerus root@TARGET \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key"
-just bootstrap acerus root@TARGET \
+bootstrap acerus root@TARGET \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key"
 ```

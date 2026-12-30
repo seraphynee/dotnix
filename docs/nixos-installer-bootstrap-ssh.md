@@ -2,7 +2,7 @@
 
 This runbook describes the physical-machine workflow implemented by
 `scripts/nixos-installer.sh`, exposed by the `bootstrap` and
-`bootstrap-preflight` Just recipes. It is deliberately separate from the VPS
+`bootstrap-preflight` Devenv scripts. It is deliberately separate from the VPS
 profile and its provisioning workflow; do not use these disk-erasing steps for
 `vps`.
 
@@ -69,13 +69,13 @@ ssh-keygen -E sha256 -lf /etc/ssh/ssh_host_ed25519_key.pub
 On the source machine set `fingerprint` to the full `SHA256:…` field from
 that console. Repeat after every live reboot. The script checks the scanned
 key before login and pins it for inspection, key setup and installation.
-Use the flake app or Just recipes to get the patched installer. If the key
+Use the flake app or Devenv scripts to get the patched installer. If the key
 changes, stop and verify the console again.
 
 ## Source Machine Inputs
 
-Run the workflow from the repository checkout. The source machine needs the
-flake-native `nix` command, `just`, `jq`, `sops`, `gum`, and the packaged
+Run the workflow from the repository checkout inside the `devenv` shell. The source machine needs the
+flake-native `nix` command, `devenv`, `jq`, `sops`, `gum`, and the packaged
 `nixos-anywhere` input. Complete the [SOPS migration](sops-migration.md)
 before using this workflow. Set `machine_key` to the path of the selected
 machine's single native age identity. Bootstrap requires its public key in
@@ -108,7 +108,7 @@ new live installer or changing the target address. The command below checks
 Acerus without changing the target:
 
 ```bash
-just bootstrap-preflight acerus root@192.0.2.10 \
+bootstrap-preflight acerus root@192.0.2.10 \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key" \
   --ssh-auth password
@@ -117,7 +117,7 @@ just bootstrap-preflight acerus root@192.0.2.10 \
 Esquire uses the same workflow and its own installer profile and disk identity:
 
 ```bash
-just bootstrap-preflight esquire root@192.0.2.11 \
+bootstrap-preflight esquire root@192.0.2.11 \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key" \
   --ssh-auth password
@@ -135,7 +135,7 @@ Password mode is the default and is useful when the live installer has a
 temporary root password but no authorized key yet:
 
 ```bash
-just bootstrap-preflight acerus root@192.0.2.10 \
+bootstrap-preflight acerus root@192.0.2.10 \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key" \
   --ssh-auth password
@@ -151,12 +151,12 @@ Use this mode when the target already accepts the source private key. It never
 uses a password or copies a key:
 
 ```bash
-just bootstrap-preflight esquire root@192.0.2.11 \
+bootstrap-preflight esquire root@192.0.2.11 \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key" \
   --ssh-auth key --ssh-key "$HOME/.ssh_keys/id_ed25519"
 
-just bootstrap esquire root@192.0.2.11 \
+bootstrap esquire root@192.0.2.11 \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key" \
   --ssh-auth key --ssh-key "$HOME/.ssh_keys/id_ed25519" \
@@ -171,7 +171,7 @@ Use `bootstrap-key` when the live installer permits the temporary root
 password but does not yet contain the desired public key:
 
 ```bash
-just bootstrap-preflight acerus root@192.0.2.10 \
+bootstrap-preflight acerus root@192.0.2.10 \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key" \
   --ssh-auth bootstrap-key --ssh-key "$HOME/.ssh_keys/id_ed25519"
@@ -189,7 +189,7 @@ Run the installation only after a successful preflight and a reviewed target
 inventory. For example:
 
 ```bash
-just bootstrap acerus root@192.0.2.10 \
+bootstrap acerus root@192.0.2.10 \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key" \
   --ssh-auth bootstrap-key --ssh-key "$HOME/.ssh_keys/id_ed25519" \
@@ -199,7 +199,7 @@ just bootstrap acerus root@192.0.2.10 \
 The equivalent Esquire installation uses `esquire` and its target address:
 
 ```bash
-just bootstrap esquire root@192.0.2.11 \
+bootstrap esquire root@192.0.2.11 \
   --host-fingerprint "$fingerprint" \
   --age-identity "$machine_key" \
   --ssh-auth key --ssh-key "$HOME/.ssh_keys/id_ed25519" \
