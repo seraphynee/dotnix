@@ -15,6 +15,7 @@
     # Post-release and newer source than nixpkgs.
     herdr = {
       url = "github:ogulcancelik/herdr";
+      inputs.rust-overlay.follows = "worktrunk/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

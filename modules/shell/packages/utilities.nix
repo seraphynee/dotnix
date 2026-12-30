@@ -63,6 +63,7 @@
       programs = {
         fzf = {
           enable = true;
+          historyWidget.bash.command = "";
           enableFishIntegration = false;
         };
 
