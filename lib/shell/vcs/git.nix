@@ -53,13 +53,28 @@ let
 
       xdg.configFile."git/ignore".source = paths.dots + "/config/git/ignore";
 
-      programs.bash.bashrcExtra = lib.mkIf (githubPATPath != null) (
-        lib.mkAfter ''
-          if [ -r "${githubPATPath}" ]; then
-            export GITHUB_TOKEN="$(cat "${githubPATPath}")"
-          fi
-        ''
-      );
+      # Only the GitHub CLI receives the PAT. Respect explicit overrides.
+      home.packages = [
+        (
+          if githubPATPath == null then
+            pkgs.gh
+          else
+            pkgs.symlinkJoin {
+              name = "gh-with-sops";
+              paths = [
+                (pkgs.writeShellScriptBin "gh" ''
+                  token_file=${lib.escapeShellArg githubPATPath}
+                  if [[ -z ''${GH_TOKEN:-} && -z ''${GITHUB_TOKEN:-} && -r $token_file ]]; then
+                    GH_TOKEN=$(<"$token_file")
+                    export GH_TOKEN
+                  fi
+                  exec ${lib.getExe pkgs.gh} "$@"
+                '')
+                pkgs.gh
+              ];
+            }
+        )
+      ];
 
       programs.git = {
         enable = true;
@@ -213,7 +228,6 @@ in
         home.packages = with pkgs; [
           delta
           difftastic
-          gh
           gitleaks
           gitui
           git-lfs
