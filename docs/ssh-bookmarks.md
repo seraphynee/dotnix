@@ -24,8 +24,11 @@ overwrite the socket supplied by agent forwarding. Linux and macOS use their
 platform-specific 1Password socket paths.
 
 The default host-key policy is `accept-new`: OpenSSH automatically records keys
-for new hosts but rejects changed host keys. Agent forwarding remains enabled
-only for explicitly declared workstation bookmarks such as `tailws-acer`.
+for new hosts but rejects changed host keys. The `tailws-acer` bookmark uses
+the local 1Password agent without forwarding it. Workstation SSH servers
+also disable forwarding. Confirm OpenSSH works over Tailscale on port 22
+before applying a workstation rebuild remotely. The firewall permits SSH
+only through the Tailscale interface. Use the local console for recovery.
 Deployment servers must never set `ForwardAgent` or `useOpIdentityAgent`; the
 check below fails if they do.
 

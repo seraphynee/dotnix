@@ -13,10 +13,10 @@
     StrictHostKeyChecking = "accept-new";
   };
 
-  # Personal machines reached over Tailscale; agent forwarding allowed.
+  # Personal machines reached over Tailscale using the local agent.
   workstations = {
     tailws-acer = {
-      ForwardAgent = true;
+      ForwardAgent = false;
       HostName = "100.66.28.81";
       IdentitiesOnly = true;
       IdentityFile = [ "~/.ssh_keys/acer.pub" ];
