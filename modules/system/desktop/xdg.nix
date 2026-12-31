@@ -48,7 +48,7 @@ _: {
       xdg =
         let
           browser = [ "zen-beta.desktop" ];
-          fileManager = [ "org.gnome.Nautilus.desktop" ];
+          fileManager = [ "dev.noctalia.luciole.desktop" ];
           editor = [ "code.desktop" ];
           player = [ "mpv.desktop" ];
           viewer = [ "nsxiv.desktop" ];
