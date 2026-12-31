@@ -14,10 +14,12 @@
       {
         security.polkit.enable = true;
         services.gnome.gnome-keyring.enable = true;
+        services.gvfs.enable = true; # Trash and remote folders in Luciole
         services.libinput.enable = true;
 
         environment.systemPackages = with pkgs; [
-          nautilus # File Manager
+          adwaita-icon-theme # Luciole fallback for folder and file type icons
+          luciole
           (constants.cursor.package pkgs)
         ];
       };
