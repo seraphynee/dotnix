@@ -70,6 +70,12 @@
     # Dedicated package set unavailable in nixpkgs.
     llm-agents.url = "github:numtide/llm-agents.nix";
 
+    # Official Linux binary distribution for Delta by Zed (proprietary).
+    delta-nix = {
+      url = "github:zed-industries/delta-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Linux graphical client for Rex servers.
     rex-rune.url = "gitlab:frankper/rex-rune";
 

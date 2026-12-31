@@ -23,6 +23,27 @@ let
       paths = [ llmPackages.opencode2 ];
       postBuild = "ln -s opencode2 $out/bin/opencode";
     };
+  # git-delta already claims `delta` on PATH (used as Git's pager), so expose
+  # Zed's Delta CLI as `zed-delta` while keeping its desktop entry and icons
+  # (whose Exec line references the original store path).
+  mkZedDelta =
+    pkgs: deltaPkg:
+    pkgs.runCommand "zed-delta-${deltaPkg.version}"
+      {
+        meta = deltaPkg.meta // {
+          mainProgram = "zed-delta";
+        };
+      }
+      ''
+        mkdir -p "$out/bin" "$out/share"
+        ln -s "${deltaPkg}/bin/delta" "$out/bin/zed-delta"
+        if [ -e "${deltaPkg}/bin/delta-app" ]; then
+          ln -s "${deltaPkg}/bin/delta-app" "$out/bin/delta-app"
+        fi
+        for dir in "${deltaPkg}"/share/*; do
+          ln -s "$dir" "$out/share/$(basename "$dir")"
+        done
+      '';
 in
 {
   den.aspects.shell."llm-agents" =
@@ -82,6 +103,7 @@ in
               llmPackages.chatgpt
               llmPackages.herdr-app
               llmPackages.opencode2-desktop
+              llmPackages.orca
             ];
 
           xdg.configFile."opencode-thinking" = {
@@ -109,6 +131,7 @@ in
         { pkgs, ... }:
         let
           llmPackages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+          zedDelta = mkZedDelta pkgs inputs.delta-nix.packages.${pkgs.stdenv.hostPlatform.system}.delta;
           # Seed Zig's cache from Ghostty's mirror to avoid Codeberg Git negotiation
           # in translate_c. Keep rex-rune's hash for the complete dependency set.
           aro = pkgs.fetchzip {
@@ -131,6 +154,7 @@ in
         in
         {
           environment.systemPackages = [
+            zedDelta
             llmPackages.antigravity-cli
             llmPackages.antigravity-hub
             llmPackages.herdr-app
@@ -144,6 +168,7 @@ in
             llmPackages.grok
             (mkOpencode2 pkgs llmPackages)
             llmPackages.opencode2-desktop
+            llmPackages.orca
             llmPackages.pi
             pkgs.bubblewrap
           ];
