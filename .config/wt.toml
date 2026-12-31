@@ -1,2 +1,2 @@
 [pre-start]
-  allow-devenv = "devenv allow"
+  allow-direnv = "direnv allow"

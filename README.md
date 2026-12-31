@@ -129,12 +129,12 @@ Some configuration is intentionally retained without automatic deployment:
 
 ## Development Environment
 
-Devenv provides the primary repository environment, commands, and Git hooks.
-Run `devenv allow` after cloning (with `devenv hook <shell>` configured) or
-enter manually with `devenv shell`. Run `devenv info` to list available scripts.
-The flake-native `nix develop` shell remains available as a separate fallback;
-the two entry points are intentionally retained rather than consolidated by the
-repository-curation refactor.
+Devenv and Direnv provide the primary repository environment, commands, and Git
+hooks. Run `direnv allow` after cloning to activate the environment in-place,
+or enter manually with `devenv shell`. Run `devenv info` to list available
+scripts. The flake-native `nix develop` shell remains available as a separate
+fallback; the two entry points are intentionally retained rather than
+consolidated by the repository-curation refactor.
 
 ## Physical Bootstrap Workflow
 
